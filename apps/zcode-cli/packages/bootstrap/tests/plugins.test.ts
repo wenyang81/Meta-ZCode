@@ -71,6 +71,14 @@ it("design 默认关闭，等待用户安装或启用", () => {
   expect(design?.defaultEnabled ?? false).toBe(false);
   expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@zcode-plugins-official")).toBe(false);
 });
+// 产品决策（2026-11-22）：二开版默认关闭 ZCode Sites——部署目标、用量限额与付费都绑上游
+// z.ai 云，不在融智坊品牌版默认露出。上游同步可能把 defaultEnabled 标回来，这里单独钉住。
+it("zcode-site 默认关闭（Sites 绑上游 z.ai 云，需用户在插件页显式启用）", () => {
+  const site = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "zcode-site");
+  expect(site).toBeDefined();
+  expect(site?.defaultEnabled ?? false).toBe(false);
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("zcode-site@zcode-plugins-official")).toBe(false);
+});
 
 const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@zcode-plugins-official";
 const IOS_SIMULATOR_MCP_ID = "plugin:ios-simulator:ios-simulator";

@@ -490,10 +490,10 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // ZCode Sites（技术方案 4）：Skill 指导 Agent 把项目改造并打包成 runner 可直接运行的产物包，
     // 再用 scripts/zcode-site.mjs（CLI）上传发布；commands/ 是 /site-* 斜杠命令。
     // 0.4.0 起自带 Sites 面板（UI plugin）：MCP server 与面板页面构建进 dist/，只给面板用，模型看不到
-    // （docs/site/sites-panel.md）。默认开启，用户不必先去设置里打开就能让 Agent 部署站点。
+    // （docs/site/sites-panel.md）。二开版默认关闭：部署目标、用量限额与付费都绑上游 z.ai 云，
+    // 不在融智坊品牌版默认露出；条目保留，用户仍可在插件页手动启用。
     componentTypes: ["ui"],
     name: "zcode-site",
-    defaultEnabled: true,
     listing: {
       author: ZAI_AUTHOR,
       category: "productivity",

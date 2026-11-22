@@ -30,7 +30,8 @@ export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   "skill-creator@zcode-plugins-official",
   "plugin-creator@zcode-plugins-official",
   "zcode-guide@zcode-plugins-official",
-  "zcode-site@zcode-plugins-official",
+  // zcode-site（ZCode Sites 云端托管）二开版默认关闭：部署目标绑上游 z.ai 云，
+  // 对融智坊客户是噪音入口；定义条目保留，用户仍可在插件页手动启用。
   // 电脑控制和交互视图默认关闭，故 computer-use、visualize 不在此名单内。
   // 该集合必须与 official-plugin-definitions.ts 里标了 defaultEnabled 的插件逐一对应，
   // bootstrap 的「Settings 默认启用集合与 CLI 的官方插件声明一致」单测机械对照两者。
