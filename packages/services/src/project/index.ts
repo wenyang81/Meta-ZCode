@@ -292,9 +292,21 @@ export function createProjectService(options: {
             options.workspaceDirectory,
             draftId ? `draft-${draftId}` : `${Date.now()}-${randomUUID()}`,
           );
-          // 已交付的目录若被移走，只报告缺失；不能用 mkdir 静默重建空目录。
+          // Bug 原因：draftId 钉在客户端，草稿目录被清理（手动/杀毒/换数据目录）后，每次
+          // 「新建」都会 reuseDraft 复检同一路径；stat 对不存在的路径直接 reject，裸 ENOENT
+          // 绕过了 project.directory-required 的友好报错，「新建」从此永久失败。
+          // 修复依据：此分支只有未交付成任务的草稿（已归属任务的目录缺失由
+          // readPrimaryRootStatus 报告），重建空目录不产生归属歧义；存在但不是目录仍报缺失。
           if (params?.reuseDraft) {
-            if (!(await stat(path)).isDirectory()) throw new Error("project.directory-required");
+            let existing: Awaited<ReturnType<typeof stat>>;
+            try {
+              existing = await stat(path);
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+              await mkdir(path, { recursive: true });
+              return { workspacePath: path, additionalDirectories: [], projectId: null };
+            }
+            if (!existing.isDirectory()) throw new Error("project.directory-required");
           } else await mkdir(path, { recursive: true });
           return { workspacePath: path, additionalDirectories: [], projectId: null };
         }
