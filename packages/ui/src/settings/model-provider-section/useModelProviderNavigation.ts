@@ -303,6 +303,7 @@ export function useModelProviderNavigation({
   const fallbackNodeKey = resolveFallbackModelProviderNodeKey({
     selectedNodeKey,
     selectableNavigationItems,
+    sideNavigationItemKeys: sideNavigationItemByKey,
   });
   useEffect(() => {
     const hasSelectedNode = selectedNodeKey ? sideNavigationItemByKey.has(selectedNodeKey) : false;
@@ -344,26 +345,50 @@ function shouldShowCodingPlanForProviderFamilyDomain(
 export function resolveFallbackModelProviderNodeKey({
   selectedNodeKey,
   selectableNavigationItems,
+  sideNavigationItemKeys,
 }: {
   selectedNodeKey: string | null;
   selectableNavigationItems: Array<
     Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
   >;
+  /** 侧栏实际可见项的 key 集合（按侧栏顺序）；回落结果必须能在侧栏解析到，否则详情页拿到 null 永久卡「加载中」。 */
+  sideNavigationItemKeys: ReadonlyMap<string, unknown>;
 }): string | null {
+  // 融智坊（fork）：初始落点直接取侧栏第一项（「融智坊」组 = MetaRouter，Map 保持侧栏顺序）。
+  // 上游的初始优先级（pickInitialConnectionNavigationItem 先挑 Coding Plan / Team Plan /
+  // preset 连接方式项）以智谱预设仍在侧栏为前提；fork 侧栏已无预设组，连接方式项映射出的
+  // Start Plan preset key 在侧栏和 navigationItemByKey 里都解析不到，selectedNavItem 为 null
+  // 会让 Detail 永久显示加载卡，且 fallback 每次算出同一个 key，纠偏 effect 因
+  // selectedNodeKey === fallbackNodeKey 不再触发，形成死锁。侧栏为空（上游形态）时才沿用
+  // 上游连接方式优先级兜底。
+  const firstSideNodeKey = sideNavigationItemKeys.keys().next();
+  if (!firstSideNodeKey.done) {
+    return firstSideNodeKey.value;
+  }
+
   const initialConnectionItem = pickInitialConnectionNavigationItem(selectableNavigationItems);
   const initialSideNodeKey = initialConnectionItem
     ? resolveSideNavigationNodeKeyForConnectionItem(initialConnectionItem)
     : null;
-  if (isFamilyPresetNodeKey(selectedNodeKey) && initialSideNodeKey) {
+  const sideVisibleInitialNodeKey =
+    initialSideNodeKey && sideNavigationItemKeys.has(initialSideNodeKey)
+      ? initialSideNodeKey
+      : null;
+  if (isFamilyPresetNodeKey(selectedNodeKey) && sideVisibleInitialNodeKey) {
     // App OAuth 登录成功后会按 active provider 隐藏另一组预置入口。
     // 当前选中项消失时使用初始化优先级回落到对应 family，而不是把连接方式塞回侧栏。
-    return initialSideNodeKey;
+    return sideVisibleInitialNodeKey;
   }
 
   // 初始化只在没有有效选中项时发生；如果当前用户选择仍有效，上层 effect 不会调用 fallback 抢焦点。
+  const firstSelectableNodeKey = resolveSideNavigationNodeKeyForConnectionItem(
+    selectableNavigationItems[0] ?? null,
+  );
   return (
-    initialSideNodeKey ??
-    resolveSideNavigationNodeKeyForConnectionItem(selectableNavigationItems[0] ?? null)
+    sideVisibleInitialNodeKey ??
+    (firstSelectableNodeKey && sideNavigationItemKeys.has(firstSelectableNodeKey)
+      ? firstSelectableNodeKey
+      : null)
   );
 }
 
