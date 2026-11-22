@@ -2,7 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { DATA_DIR_NAME } from "@zcode/shared";
+// 子路径导入：插件宿主 bundle 的 canary（plugin-host-entry.test）禁止求值 shared 根入口，
+// 根导入会把整套 agent 依赖图拖进 __zcode-plugin-host 启动路径。
+import { DATA_DIR_NAME } from "@zcode/shared/dataDirName";
 import { getRuntimeToolRuntime, type RuntimeToolId } from "@zcode/shared/runtime-tool-runtime";
 
 type CliEnv = Record<string, string | undefined>;

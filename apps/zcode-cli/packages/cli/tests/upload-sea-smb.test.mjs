@@ -67,7 +67,8 @@ test("parses upload arguments with defaults and overrides", () => {
     ),
     {
       destinationRoot: "/mnt/shared/zcode/deps",
-      distDir: "/tmp/zcode-upload/dist-out",
+      // cwd 是 POSIX 风格 mock 值，Windows 的 resolve() 会拼出盘符路径；断言按平台推导而非写死字面量。
+      distDir: resolve(cwd, "dist-out"),
       force: true,
       help: false,
       smbUrl: "smb://example/shared",

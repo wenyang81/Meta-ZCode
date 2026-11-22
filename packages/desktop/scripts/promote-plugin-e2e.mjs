@@ -91,7 +91,10 @@ function promote({ apply, reviewed, spec }) {
     warnings.push("Do not apply until screenshots and behavior have passed human review.");
 
   if (errors.length === 0) {
-    actions.push(`Move ${relative(repoRoot, sourcePath)} -> ${relative(repoRoot, targetPath)}`);
+    // 动作行是给人看的稳定契约（测试断言正斜杠），与同函数其余路径输出一样统一为 /。
+    actions.push(
+      `Move ${relative(repoRoot, sourcePath).replaceAll("\\", "/")} -> ${relative(repoRoot, targetPath).replaceAll("\\", "/")}`,
+    );
     actions.push(
       "Rewrite pending helper imports and update the case manifest and coverage matrix paths.",
     );

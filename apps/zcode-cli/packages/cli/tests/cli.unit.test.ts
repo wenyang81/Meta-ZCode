@@ -7,7 +7,7 @@ import { PassThrough } from "node:stream";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE, ZCODE_PLUGIN_HOST_COMMAND } from "@zcode/contracts";
 import {
   ZCODE_CUA_OFFICIAL_PLUGIN_ID,
@@ -4499,7 +4499,7 @@ test("plugin host stays alive past the one-shot CLI watchdog deadline", async ()
 
     child = spawn(
       process.execPath,
-      ["--import", tsxLoaderPath, cliEntryPath, ZCODE_PLUGIN_HOST_COMMAND, serverPath],
+      ["--import", pathToFileURL(tsxLoaderPath).href, cliEntryPath, ZCODE_PLUGIN_HOST_COMMAND, serverPath],
       {
         env: process.env,
         stdio: ["pipe", "pipe", "pipe"],
@@ -4571,7 +4571,7 @@ test("failed plugin host still exits when initialization leaves stdin active", a
 
     child = spawn(
       process.execPath,
-      ["--import", tsxLoaderPath, cliEntryPath, ZCODE_PLUGIN_HOST_COMMAND, serverPath],
+      ["--import", pathToFileURL(tsxLoaderPath).href, cliEntryPath, ZCODE_PLUGIN_HOST_COMMAND, serverPath],
       {
         env: process.env,
         stdio: ["pipe", "pipe", "pipe"],
@@ -6923,7 +6923,7 @@ test("storage-migrate real entrypoint honors an isolated custom database and rej
   const cliEntry = fileURLToPath(new URL("../src/main.ts", import.meta.url));
   const tsxLoader = fileURLToPath(import.meta.resolve("tsx"));
   const invoke = async () => {
-    const child = spawn(process.execPath, ["--import", tsxLoader, cliEntry, "storage-migrate"], {
+    const child = spawn(process.execPath, ["--import", pathToFileURL(tsxLoader).href, cliEntry, "storage-migrate"], {
       cwd: directory,
       env: {
         ...process.env,

@@ -73,7 +73,11 @@ describe("powershell-command", () => {
       const output = execFileSync(
         "powershell.exe",
         createEncodedPowerShellArgs(
-          "[Console]::Out.Write($zcodeArg0 + [Environment]::NewLine + $zcodeArg1)",
+          // Windows PowerShell 5.1 重定向 stdout 默认走 OEM 代码页（中文系统是 GBK），
+          // 非 ASCII 动态值会乱码。共享前缀不能加 Console 编码调用（受限语言模式禁止，
+          // 见 powershell-command.mjs），因此只在测试脚本内显式切 UTF-8 验证回环。
+          "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+            "[Console]::Out.Write($zcodeArg0 + [Environment]::NewLine + $zcodeArg1)",
           values,
         ),
         { encoding: "utf8" },
