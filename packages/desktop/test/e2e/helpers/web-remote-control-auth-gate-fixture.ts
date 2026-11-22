@@ -168,9 +168,9 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
     ZAI_BUSINESS_BASE_URL: baseUrl,
     ZCODE_E2E_REMOTE_AUTH_GATE_URL: baseUrl,
     DLMETA_BASE_URL: baseUrl,
-    ZCODE_ENDPOINT_ORIGIN: baseUrl,
-    ZCODE_TEST_BASE_URL: baseUrl,
-    ZCODE_WEB_REMOTE_CONTROL_RELAY_WS_URL: `${baseUrl.replace("http:", "ws:")}/api/v1/remote/ws2`,
+    DLMETA_ENDPOINT_ORIGIN: baseUrl,
+    DLMETA_TEST_BASE_URL: baseUrl,
+    DLMETA_WEB_REMOTE_CONTROL_RELAY_WS_URL: `${baseUrl.replace("http:", "ws:")}/api/v1/remote/ws2`,
     ZCODE_WEB_REMOTE_CONTROL_URL: `${baseUrl}/remote/v4`,
   };
   const previous = Object.fromEntries(Object.keys(envPatch).map((key) => [key, process.env[key]]));

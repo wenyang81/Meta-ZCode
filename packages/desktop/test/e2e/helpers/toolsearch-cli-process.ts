@@ -97,8 +97,8 @@ export async function createToolSearchCliFixture(
     NODE_ENV: "test",
     ...(options.modelIo ? { ZCODE_RUNTIME_ENV: "development" } : {}),
     [DLMETA_DATA_BASE_DIR_ENV]: root,
-    ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "config/provider/zcode-builtin.json"),
+    DLMETA_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
+    DLMETA_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "config/provider/zcode-builtin.json"),
   };
   return {
     root,

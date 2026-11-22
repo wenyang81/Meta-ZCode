@@ -114,9 +114,9 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
       : { BIGMODEL_API_BASE_URL: relay.httpUrl }),
     ZCODE_E2E_REMOTE_AUTH_GATE_URL: relay.httpUrl,
     DLMETA_BASE_URL: relay.httpUrl,
-    ZCODE_ENDPOINT_ORIGIN: relay.httpUrl,
-    ZCODE_TEST_BASE_URL: relay.httpUrl,
-    ZCODE_WEB_REMOTE_CONTROL_RELAY_WS_URL: relay.wsUrl,
+    DLMETA_ENDPOINT_ORIGIN: relay.httpUrl,
+    DLMETA_TEST_BASE_URL: relay.httpUrl,
+    DLMETA_WEB_REMOTE_CONTROL_RELAY_WS_URL: relay.wsUrl,
     ZCODE_WEB_REMOTE_CONTROL_URL: options.webUrl ?? `${relay.httpUrl}/remote/v4`,
   };
   const previous = Object.fromEntries(Object.keys(envPatch).map((key) => [key, process.env[key]]));

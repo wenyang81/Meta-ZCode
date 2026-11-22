@@ -73,11 +73,11 @@ async function fixture(t: TestContext, providerId: "zai" | "bigmodel" = "bigmode
   const env = {
     ZCODE_DATA_BASE_DIR: dir,
     ZCODE_CREDENTIAL_SECRET: "test-encryption-key",
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: resolve(
+    DLMETA_BUILTIN_PROVIDER_CONFIG_FILE: resolve(
       import.meta.dirname,
       "../../../../../config/provider/zcode-builtin.json",
     ),
-    ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalFile,
+    DLMETA_PERSONAL_PROVIDER_CONFIG_FILE: personalFile,
   };
   const store = createSharedZCodeCredentialStore({ env });
   let now = 1_000_000;

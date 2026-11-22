@@ -27,9 +27,9 @@ test("没有私有默认配置也没有环境变量时所有能力都关闭", as
 
 test("私有默认配置启用全部能力", async () => {
   const defaultsPath = await writeDefaults("defaults.json", {
-    ZCODE_ARMS_RUM_ENDPOINT: " https://rum.example.com/x ",
-    ZCODE_TELEMETRY_REPORT_ENDPOINT: "https://report.example.com/event",
-    ZCODE_AUTO_UPDATE: "1",
+    DLMETA_ARMS_RUM_ENDPOINT: " https://rum.example.com/x ",
+    DLMETA_TELEMETRY_REPORT_ENDPOINT: "https://report.example.com/event",
+    DLMETA_AUTO_UPDATE: "1",
     DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN: " http://127.0.0.1:18091 ",
   });
   assert.deepEqual(await resolveBuildTimeConfig({}, { defaultsPath }), {
@@ -42,16 +42,16 @@ test("私有默认配置启用全部能力", async () => {
 
 test("环境变量优先于私有默认配置，显式空字符串关闭单项能力", async () => {
   const defaultsPath = await writeDefaults("override.json", {
-    ZCODE_ARMS_RUM_ENDPOINT: "https://rum.example.com/x",
-    ZCODE_TELEMETRY_REPORT_ENDPOINT: "https://report.example.com/event",
-    ZCODE_AUTO_UPDATE: "true",
+    DLMETA_ARMS_RUM_ENDPOINT: "https://rum.example.com/x",
+    DLMETA_TELEMETRY_REPORT_ENDPOINT: "https://report.example.com/event",
+    DLMETA_AUTO_UPDATE: "true",
     DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN: "http://127.0.0.1:18091",
   });
   const config = await resolveBuildTimeConfig(
     {
-      ZCODE_ARMS_RUM_ENDPOINT: "",
-      ZCODE_TELEMETRY_REPORT_ENDPOINT: "https://other.example.com/event",
-      ZCODE_AUTO_UPDATE: "0",
+      DLMETA_ARMS_RUM_ENDPOINT: "",
+      DLMETA_TELEMETRY_REPORT_ENDPOINT: "https://other.example.com/event",
+      DLMETA_AUTO_UPDATE: "0",
       DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN: "",
     },
     { defaultsPath },

@@ -41,8 +41,8 @@ describe("桌面远控登录门禁", () => {
     const artifactDir = process.env.ZCODE_E2E_ARTIFACT_DIR;
     if (!baseUrl || !artifactDir) throw new Error("缺少远控门禁 fixture 或产物目录");
     const endpoint = await browser.electron.execute(() => ({
-      origin: process.env.ZCODE_ENDPOINT_ORIGIN,
-      relay: process.env.ZCODE_WEB_REMOTE_CONTROL_RELAY_WS_URL,
+      origin: process.env.DLMETA_ENDPOINT_ORIGIN,
+      relay: process.env.DLMETA_WEB_REMOTE_CONTROL_RELAY_WS_URL,
     }));
     expect(endpoint.origin).toBe(baseUrl);
     expect(endpoint.relay).toBe(`${baseUrl.replace("http:", "ws:")}/api/v1/remote/ws2`);

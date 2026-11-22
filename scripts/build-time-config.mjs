@@ -39,10 +39,12 @@ export async function resolveBuildTimeConfig(
 ) {
   const defaults = await readPrivateDefaults(defaultsPath);
   return {
-    armsRumEndpoint: pickValue(env, defaults, "ZCODE_ARMS_RUM_ENDPOINT"),
-    telemetryReportEndpoint: pickValue(env, defaults, "ZCODE_TELEMETRY_REPORT_ENDPOINT"),
+    // 2026-11-21 T1/T2 收口 DLMETA_ 命名空间：上游同名键不再读（与 DLMETA_BASE_URL 同口径）。
+    armsRumEndpoint: pickValue(env, defaults, "DLMETA_ARMS_RUM_ENDPOINT"),
+    // 2026-11-21 收口 DLMETA_ 命名空间：上游同名键不再读（与 DLMETA_BASE_URL 同口径）。
+    telemetryReportEndpoint: pickValue(env, defaults, "DLMETA_TELEMETRY_REPORT_ENDPOINT"),
     autoUpdateEnabled: ENABLED_VALUES.has(
-      pickValue(env, defaults, "ZCODE_AUTO_UPDATE").toLowerCase(),
+      pickValue(env, defaults, "DLMETA_AUTO_UPDATE").toLowerCase(),
     ),
     // 空 = 不灼入，源码回落上游默认控制面；验证包用它把默认 origin 烤成本机/内网地址。
     // 二开自有命名空间 DLMETA_*，与上游 ZCode 共存的机器互不影响（上游不读 DLMETA_ 前缀）。

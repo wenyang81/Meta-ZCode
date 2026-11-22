@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { arch as readOsArch, release as readOsRelease, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { DATA_DIR_NAME } from "@zcode/shared";
 import { createProviderEndpointRoutingSourceHeaders } from "../src/provider-endpoint-routing-source-headers.js";
 
 const tempDirs: string[] = [];
@@ -18,7 +19,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       join(tmpdir(), "zcode-routing-source-headers-"),
     );
     tempDirs.push(dataBaseDir);
-    const stateDir = join(dataBaseDir, ".zcode", "v2");
+    const stateDir = join(dataBaseDir, DATA_DIR_NAME, "v2");
     await mkdir(stateDir, { recursive: true });
     await writeFile(
       join(stateDir, "telemetry-state.json"),
@@ -31,7 +32,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       env: {
         ZCODE_DATA_BASE_DIR: dataBaseDir,
         ZCODE_ENV: "test",
-        ZCODE_TEST_BASE_URL: "https://routing-config.example.test",
+        DLMETA_TEST_BASE_URL: "https://routing-config.example.test",
       },
       sourceTitle: "electron",
     });

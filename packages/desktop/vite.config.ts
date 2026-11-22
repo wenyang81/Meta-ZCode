@@ -186,8 +186,8 @@ export default defineConfig(({ command, mode }) => {
     env: zcodeEnv,
     envBaseOrigin:
       env.DLMETA_BASE_URL ??
-      env.ZCODE_ENDPOINT_ORIGIN ??
-      (zcodeEnv === "production" ? env.ZCODE_PRODUCTION_BASE_URL : env.ZCODE_TEST_BASE_URL),
+      env.DLMETA_ENDPOINT_ORIGIN ??
+      (zcodeEnv === "production" ? env.DLMETA_PRODUCTION_BASE_URL : env.DLMETA_TEST_BASE_URL),
   });
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";

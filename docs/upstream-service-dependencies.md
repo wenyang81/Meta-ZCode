@@ -26,7 +26,7 @@
 
 | 服务 | 默认地址 | 发起进程 / 传输 | env 开关 |
 | --- | --- | --- | --- |
-| ZCode 控制面 origin | `https://zcode.z.ai`（`zcodeEndpoint.ts:6`，TEST 与 DEFAULT **同域**） | Host，HTTPS REST | A 档：`ZCODE_ENV`、`DLMETA_BASE_URL`、`ZCODE_ENDPOINT_ORIGIN`、`ZCODE_{TEST,PRODUCTION}_BASE_URL`；B 档：`DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN`（打包灼入默认 origin，验证包烤本机地址用，见 fusionfinlab-packaging.md §6） |
+| ZCode 控制面 origin | `https://zcode.z.ai`（`zcodeEndpoint.ts:6`，TEST 与 DEFAULT **同域**） | Host，HTTPS REST | A 档：`ZCODE_ENV`、`DLMETA_BASE_URL`、`DLMETA_ENDPOINT_ORIGIN`、`ZCODE_{TEST,PRODUCTION}_BASE_URL`；B 档：`DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN`（打包灼入默认 origin，验证包烤本机地址用，见 fusionfinlab-packaging.md §6） |
 | 设备码式登录 | `/api/v1/oauth/cli/init`、`/api/v1/oauth/cli/poll/{flowId}`、`/api/v1/oauth/profile` | Host + Agent CLI，REST 轮询 | 同上 |
 | OAuth 换 token / 刷新 | `/api/v1/oauth/token` | Host，REST | `ZAI_OAUTH_TOKEN_URL`、`BIGMODEL_OAUTH_TOKEN_URL` |
 | Z.ai 授权页 / 用户信息 | `https://chat.z.ai/api/oauth/authorize`、`/api/oauth/userinfo` | 浏览器流程 + Host REST | `ZAI_OAUTH_AUTHORIZE_URL`、`ZAI_OAUTH_ORIGIN`、`ZAI_OAUTH_CLIENT_ID`（当前公开 client_id `client_P8X5CMWmlaRO9gyO-KSqtg`） |
@@ -47,7 +47,7 @@
 | 第三方模板（Kimi/DeepSeek/OpenAI/Anthropic/OpenRouter/Ark/Dashscope…） | 各自官方域 | 不适用 | 用户自配，与智谱无关 |
 | 内置目录远端刷新 | `GET {origin}/api/v1/client/configs` → 响应内签名 URL → CDN 取 `zcode-builtin.json` | **A** | 60s 轮询、成功间隔 1 小时、失败指数退避并回退随包版本（LKG） |
 | 托管 image_search MCP | `${DLMETA_BASE_URL}/api/v1/mcp/server/image_search` | **A** | 插件自带 `.mcp.json` |
-| 个人 provider 配置 | 本地 `~/.zcode/v2/provider_config.json` | — | 唯一写者 `ProviderConfigService`；`ZCODE_PERSONAL_PROVIDER_CONFIG_FILE` 可改路径 |
+| 个人 provider 配置 | 本地 `~/.zcode/v2/provider_config.json` | — | 唯一写者 `ProviderConfigService`；`DLMETA_PERSONAL_PROVIDER_CONFIG_FILE` 可改路径 |
 
 无强制默认模型：CLI 明确禁止取「Registry 首项」
 （[apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts:66](../apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts)），
@@ -63,7 +63,7 @@
 | Claude 官方插件源 | git clone `https://github.com/anthropics/claude-plugins-official.git` | **C** | 静默 |
 | 强制更新门槛 | `GET {origin}/api/v1/client/configs` 的 `minimalVersion` | **A** | fail-open；dev/preview 直接跳过 |
 | 应用自动更新 | `GET {origin}/api/v1/releases/electron/manifest`（自定义 `ManifestUpdateProvider`，非 electron-updater 默认） | **A** | 提示「检查更新失败」，不阻塞启动；签名走 `verifyUpdateCodeSignature` + 自定义 NSIS 校验 |
-| SSH 远端运行资产 | `https://cdn-zcode.z.ai/zcode/electron/releases`、国内 `https://cdn.codegeex.cn/...` | **B** | 构建 define `__ZCODE_REMOTE_CDN_RELEASE_ROOTS__`；运行期有 `ZCODE_REMOTE_ASSET_CDN_BASE_URL` |
+| SSH 远端运行资产 | `https://cdn-zcode.z.ai/zcode/electron/releases`、国内 `https://cdn.codegeex.cn/...` | **B** | 构建 define `__ZCODE_REMOTE_CDN_RELEASE_ROOTS__`；运行期有 `DLMETA_REMOTE_ASSET_CDN_BASE_URL` |
 
 ## 4. 遥测与崩溃（构建期开关，可整体关掉）
 
@@ -83,7 +83,7 @@
 | --- | --- | --- |
 | 会话分享 API | `${origin}/api/v1/shares/*`，产物 PUT 到服务端签名的 `download_url` | **A** |
 | 分享落地页 CTA | `https://zcode.z.ai`（`packages/web/src/share/ConversationShareLandingPage.tsx:102`） | **C** |
-| 分享页 base / 回调 | `{origin}/cn/share`、`/cn/share/callback` | A（`ZCODE_CONVERSATION_SHARE_WEB_URL`） |
+| 分享页 base / 回调 | `{origin}/cn/share`、`/cn/share/callback` | A（`DLMETA_CONVERSATION_SHARE_WEB_URL`） |
 | 手机远控中继 | `wss://zcode.z.ai/api/v1/remote/ws2` + `/api/v1/remote/{device,token,notification/*}` | **A** |
 | 飞书 / Lark | `open.feishu.cn`、`accounts.feishu.cn`、`applink.feishu.cn`、`*.larksuite.com` | **C** |
 | 微信 iLink / Telegram | `ilinkai.weixin.qq.com`、`api.telegram.org` | **C** |
@@ -103,8 +103,8 @@
 
 ## 7. 处置建议
 
-1. **先做 A 档**：一组 env（`DLMETA_BASE_URL`、`ZAI_*`、`BIGMODEL_*`、`ZCODE_TELEMETRY_REPORT_ENDPOINT`、
-   `ZCODE_ARMS_RUM_ENDPOINT`）把控制面、认证、计费、遥测整体指到自己的后端，不动代码即可跑通。
+1. **先做 A 档**：一组 env（`DLMETA_BASE_URL`、`ZAI_*`、`BIGMODEL_*`、`DLMETA_TELEMETRY_REPORT_ENDPOINT`、
+   `DLMETA_ARMS_RUM_ENDPOINT`）把控制面、认证、计费、遥测整体指到自己的后端，不动代码即可跑通。
    注意 `ZCODE_ENV=test` 与 production 默认同域，指走时两边都要给。
 2. **再收 C 档里的三处硬骨头**：插件市场 CDN、`zcode-builtin.json` 内的 `open.bigmodel.cn`/`api.z.ai`
    推理地址、以及超算套餐重写。这三处决定「完全不碰智谱托管」能否成立，建议按 seam 方式集中到

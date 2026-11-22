@@ -192,10 +192,10 @@ ZCODE_ENV=production pnpm bundle:desktop -- linux x64
 | --- | --- | --- |
 | `ZCODE_ENV` | 产品身份 flavor、内置 Provider 目录文件、产物 `_TEST` 后缀 | 未显式给时**回落去读 env 文件**（§2 的坑） |
 | `ZCODE_PREVIEW_IDENTITY` | 生产后端 + Preview 身份（可并排装的内部包） | 只接受 `1`/`0` |
-| `ZCODE_AUTO_UPDATE` | `__ZCODE_AUTO_UPDATE_ENABLED__`（[:44-46](../scripts/build-time-config.mjs#L44-L46)） | ⚠️ 内部默认文件 `config/private/build-defaults.json` **不存在**，所以不打这个变量就是**关闭自更新** |
+| `DLMETA_AUTO_UPDATE` | `__ZCODE_AUTO_UPDATE_ENABLED__`（[:46-48](../scripts/build-time-config.mjs#L46-L48)） | 未设 = **关闭自更新**（本机 `config/private/build-defaults.json` 未设该键）；原 `ZCODE_AUTO_UPDATE` 已改名 |
 | `DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN` | `__ZCODE_DEFAULT_ENDPOINT_ORIGIN__`：灼入默认控制面 origin（[zcodeEndpoint.ts](../packages/shared/src/zcodeEndpoint.ts)） | 空 = 回落上游 `https://zcode.z.ai`；**验证包**打 `http://127.0.0.1:18091` 让无环境变量机器开箱连本机后端，CLI 由 host 下发的 `DLMETA_BASE_URL` 自动跟随（2026-11-21 由 `ZCODE_BASE_URL` 改名，fork 不再读上游同名变量），无需改源码。原 `ZCODE_BUILD_DEFAULT_ENDPOINT_ORIGIN` 已改名，避免与上游共享命名空间 |
-| `ZCODE_ARMS_RUM_ENDPOINT` | `__ZCODE_ARMS_RUM_ENDPOINT__` | 空 = 不上报 |
-| `ZCODE_TELEMETRY_REPORT_ENDPOINT` | `__ZCODE_TELEMETRY_REPORT_ENDPOINT__` | 空 = 不上报 |
+| `DLMETA_ARMS_RUM_ENDPOINT` | `__ZCODE_ARMS_RUM_ENDPOINT__` | 空 = 不上报；原 `ZCODE_ARMS_RUM_ENDPOINT` 已改名 |
+| `DLMETA_TELEMETRY_REPORT_ENDPOINT` | `__ZCODE_TELEMETRY_REPORT_ENDPOINT__` | 空 = 不上报；原 `ZCODE_TELEMETRY_REPORT_ENDPOINT` 已改名 |
 | `ZCODE_ENABLE_MAC_SIGN` | 是否启用 macOS 签名参数（需配合身份变量） | 关 |
 | `ZCODE_ENABLE_WINDOWS_SIGN` | 是否挂自定义 Windows signer | 关；**开着会因缺 `sign-windows.ps1` 失败** |
 | `ZCODE_ENABLE_WINDOWS_BROWSER_IMPORT` | 是否编译并随包浏览器导入 helper | 关 |
@@ -222,7 +222,7 @@ ZCODE_ENV=production pnpm bundle:desktop -- linux x64
 - 开发态用 `packages/desktop/dev-app-update.yml` 占位，仅在 `ZCODE_AUTO_UPDATE_DEV=1` 链路里生效
   （[docs/desktop/dev-auto-update-test.md](desktop/dev-auto-update-test.md)）。
 - 要让客户端真的能自更新，缺的不是这个仓库里的代码，而是**外部三件事**：
-  ① 构建时 `ZCODE_AUTO_UPDATE=1`；② 一个返回版本清单的服务端接口（YAML：`version` + `files[{url, sha512|sha2}]`）；
+  ① 构建时 `DLMETA_AUTO_UPDATE=1`；② 一个返回版本清单的服务端接口（YAML：`version` + `files[{url, sha512|sha2}]`）；
   ③ 签名/公证齐备且哈希可校验的产物放在可下载域名上。契约设计见
   [docs/adr/0004-release-packaging-platform-contract.md](adr/0004-release-packaging-platform-contract.md)。
 - 构建产物通知、CDN 预热、灰度发布这些 CI 侧能力在本 fork 全部不存在（§0），别按上游文档找 job 名。

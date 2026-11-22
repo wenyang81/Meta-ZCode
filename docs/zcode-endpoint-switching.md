@@ -43,7 +43,7 @@ DLMETA_BASE_URL=https://zcode.z.ai pnpm --filter @zcode/web dev
 DLMETA_BASE_URL=http://localhost:3030 zcode auth login
 ```
 
-`ZCODE_ENDPOINT_ORIGIN` is still read as a compatibility fallback, but new configs should use
+`DLMETA_ENDPOINT_ORIGIN` is still read as a compatibility fallback, but new configs should use
 `DLMETA_BASE_URL`.
 
 Android release builds only allow `https://zcode.z.ai/remote`. Debug builds additionally allow

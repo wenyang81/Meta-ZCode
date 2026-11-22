@@ -268,7 +268,7 @@ const E2E_DEFAULT_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   "config/provider/zcode-builtin.json",
 );
 const INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE =
-  process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE?.trim();
+  process.env.DLMETA_BUILTIN_PROVIDER_CONFIG_FILE?.trim();
 const E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   REPO_ROOT,
   ".cache/desktop-e2e-provider-config/official-offpeak-mock.json",
@@ -2588,7 +2588,7 @@ async function startOffPeakE2EMock(specs: string[] = []): Promise<void> {
     const port = Number(process.env.ZCODE_OFFPEAK_MOCK_PORT);
     if (!port) throw new Error("Team 闲时 E2E 网关未由 launcher 准备");
     await materializeOffPeakMockZCodeBuiltinProviderConfig(port, "GLM-5.3");
-    process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+    process.env.DLMETA_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
     return;
   }
   if (isOffPeakSpec) {
@@ -2629,16 +2629,16 @@ async function startOffPeakE2EMock(specs: string[] = []): Promise<void> {
       Number(process.env.ZCODE_OFFPEAK_MOCK_PORT),
       isSubagentInheritanceSpec ? "GLM-5.3" : "GLM-5.2",
     );
-    process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+    process.env.DLMETA_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
   } else {
     delete process.env.ZCODE_OFFPEAK_MOCK;
     delete process.env.ZCODE_OFFPEAK_MOCK_AVAILABILITY_BLOCK_MS;
     delete process.env.ZCODE_OFFPEAK_MOCK_PORT;
     delete process.env.ZCODE_OFFPEAK_MOCK_SCENARIO;
     if (INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE) {
-      process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+      process.env.DLMETA_BUILTIN_PROVIDER_CONFIG_FILE = INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
     } else {
-      delete process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+      delete process.env.DLMETA_BUILTIN_PROVIDER_CONFIG_FILE;
     }
   }
 }
@@ -2740,8 +2740,8 @@ async function startModelContextBudgetConfigE2EMock(specs: string[] = []) {
     modelContextBudgetConfigMockServer = await startModelContextBudgetConfigMockServer(scenario);
   }
   process.env.DLMETA_BASE_URL = modelContextBudgetConfigMockServer.baseUrl;
-  process.env.ZCODE_TEST_BASE_URL = modelContextBudgetConfigMockServer.baseUrl;
-  process.env.ZCODE_ENDPOINT_ORIGIN = modelContextBudgetConfigMockServer.baseUrl;
+  process.env.DLMETA_TEST_BASE_URL = modelContextBudgetConfigMockServer.baseUrl;
+  process.env.DLMETA_ENDPOINT_ORIGIN = modelContextBudgetConfigMockServer.baseUrl;
 }
 
 async function stopModelContextBudgetConfigE2EMock() {
@@ -2751,8 +2751,8 @@ async function stopModelContextBudgetConfigE2EMock() {
   await modelContextBudgetConfigMockServer.stop();
   modelContextBudgetConfigMockServer = null;
   delete process.env.DLMETA_BASE_URL;
-  delete process.env.ZCODE_TEST_BASE_URL;
-  delete process.env.ZCODE_ENDPOINT_ORIGIN;
+  delete process.env.DLMETA_TEST_BASE_URL;
+  delete process.env.DLMETA_ENDPOINT_ORIGIN;
 }
 
 async function startDynamicWorkflowConfigE2EMock(specs: string[] = []) {
@@ -4691,7 +4691,7 @@ export const config: WebdriverIO.Config = {
     ZCODE_AGENT_SERVER_ARGS_JSON: "",
     ZCODE_AGENT_SERVER_COMMAND: "",
     ZCODE_DATA_BASE_DIR: E2E_HOME_DIR,
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE:
+    DLMETA_BUILTIN_PROVIDER_CONFIG_FILE:
       INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,
     ZCODE_DESKTOP_APPLICATION_NAME: "ZCode E2E",
     ZCODE_DESKTOP_HOME_DIR: E2E_HOME_DIR,

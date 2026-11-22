@@ -297,7 +297,7 @@ describe(`${CASE_MARKER}: 更新的本机阶段显示下载进度并可取消`, 
     this.timeout(25 * 60_000);
     // worker 修改 process.env 无法影响已创建的 Electron；三项必须由 runner 在 WDIO 启动前注入。
     expect(process.env.ZCODE_DEV_REMOTE_ASSET_USE_CDN).toBe("1");
-    expect(process.env.ZCODE_REMOTE_ASSET_CDN_BASE_URL).toBe(`http://${FAKE_CDN_HOST}`);
+    expect(process.env.DLMETA_REMOTE_ASSET_CDN_BASE_URL).toBe(`http://${FAKE_CDN_HOST}`);
     expect(process.env.ZCODE_REMOTE_ASSET_CACHE_DIR).toBe(cacheDir);
     const config = readSSHRuntimeConfig(CASE_MARKER);
     const [workspacePath] = config.workspacePaths;

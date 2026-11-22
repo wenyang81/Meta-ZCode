@@ -22,8 +22,8 @@ A 档的官方登记模板是仓库根 [.env.fusionfinlab.example](../.env.fusio
 
 三个坑（详见 example 文件头）：
 
-1. `.env.development` 是随仓库跟踪的上游默认值，且排在 `.env.local` **之后**——覆盖它已有的 key（如 `ZCODE_TEST_BASE_URL`）必须写 `.env.development.local`，写 `.env.local` 会被静默盖掉。
-2. 优先级按变量名分不按文件分：非 scoped 名（`DLMETA_BASE_URL`）> scoped 名（`ZCODE_TEST_BASE_URL`）。推荐全用非 scoped 名，一次覆盖 test 和 production 两档。
+1. `.env.development` 是随仓库跟踪的上游默认值，且排在 `.env.local` **之后**——覆盖它已有的 key（如 `DLMETA_TEST_BASE_URL`）必须写 `.env.development.local`，写 `.env.local` 会被静默盖掉。
+2. 优先级按变量名分不按文件分：非 scoped 名（`DLMETA_BASE_URL`）> scoped 名（`DLMETA_TEST_BASE_URL`）。推荐全用非 scoped 名，一次覆盖 test 和 production 两档。
 3. 真实进程环境变量优先于所有 dotenv 文件。临时验证最省事：`DLMETA_METAROUTER_BASE_URL=... pnpm dev:desktop`。
 
 `.env`、`.env.local`、`.env.*.local` 均已 gitignore，**实值不要提交**。
@@ -96,10 +96,10 @@ A 档的官方登记模板是仓库根 [.env.fusionfinlab.example](../.env.fusio
 
 | 变量 | 干什么 |
 | --- | --- |
-| `ZCODE_CONVERSATION_SHARE_WEB_URL` | 分享回链 base（网页端打开分享的地址），自动跟随 origin，一般不用设 |
-| `ZCODE_REMOTE_ASSET_CDN_BASE_URL` | SSH 远端运行资产下载地址（上游默认智谱 CDN） |
-| `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 内置模型目录指到自己的 JSON（可切断远端刷新） |
-| `ZCODE_PERSONAL_PROVIDER_CONFIG_FILE` | 用户自配 provider 落盘路径（默认 `~/.dlMeta/v2/provider_config.json`） |
+| `DLMETA_CONVERSATION_SHARE_WEB_URL` | 分享回链 base（网页端打开分享的地址），自动跟随 origin，一般不用设；原 `ZCODE_` 前缀已改名 |
+| `DLMETA_REMOTE_ASSET_CDN_BASE_URL` | SSH 远端运行资产下载地址（上游默认智谱 CDN）；原 `ZCODE_` 前缀已改名 |
+| `DLMETA_BUILTIN_PROVIDER_CONFIG_FILE` | 内置模型目录指到自己的 JSON（可切断远端刷新）；原 `ZCODE_` 前缀已改名 |
+| `DLMETA_PERSONAL_PROVIDER_CONFIG_FILE` | 用户自配 provider 落盘路径（默认 `~/.dlMeta/v2/provider_config.json`）；原 `ZCODE_` 前缀已改名 |
 
 ## 七、B 档：构建期才有用（写了 dotenv 没用）
 
@@ -107,9 +107,9 @@ A 档的官方登记模板是仓库根 [.env.fusionfinlab.example](../.env.fusio
 
 | 构建时变量 | 干什么 | 置空效果 |
 | --- | --- | --- |
-| `ZCODE_TELEMETRY_REPORT_ENDPOINT` | 业务事件上报 | 整体 no-op |
-| `ZCODE_ARMS_RUM_ENDPOINT` | 阿里云 RUM（含崩溃 minidump） | `enable: false` |
-| `ZCODE_AUTO_UPDATE` | 自更新总开关 | 关闭自动更新 |
+| `DLMETA_TELEMETRY_REPORT_ENDPOINT` | 业务事件上报 | 整体 no-op；原 `ZCODE_TELEMETRY_REPORT_ENDPOINT` 已改名 |
+| `DLMETA_ARMS_RUM_ENDPOINT` | 阿里云 RUM（含崩溃 minidump） | `enable: false`；原 `ZCODE_ARMS_RUM_ENDPOINT` 已改名 |
+| `DLMETA_AUTO_UPDATE` | 自更新总开关 | 关闭自动更新；原 `ZCODE_AUTO_UPDATE` 已改名 |
 | `DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN` | 灼入默认控制面 origin（`__ZCODE_DEFAULT_ENDPOINT_ORIGIN__`，进桌面 main/host/renderer） | 回落上游 `https://zcode.z.ai`；验证包用它烤本机地址，替代旧「改源码→发布前恢复」；二开自有命名空间，上游 ZCode 不读。原 `ZCODE_BUILD_DEFAULT_ENDPOINT_ORIGIN` 已改名 |
 
 私有构建建议在 CI/打包环境里显式置空前两个。
@@ -135,5 +135,5 @@ A 档的官方登记模板是仓库根 [.env.fusionfinlab.example](../.env.fusio
 | `DLMETA_METAROUTER_*`、`DLMETA_BASE_URL`、`ZAI_*`、`BIGMODEL_*` | 重启 dev（或重启应用） |
 | `VITE_ZCODE_TERMS_URL` / `VITE_ZCODE_PRIVACY_URL` | 重启 dev（vite 构建期注入） |
 | dotenv 文件本身新增/改名 | 重启 dev |
-| `ZCODE_TELEMETRY_REPORT_ENDPOINT` 等 B 档 | 重新打包构建 |
+| `DLMETA_TELEMETRY_REPORT_ENDPOINT` 等 B 档 | 重新打包构建 |
 | 插件市场、内置推理地址（C 档） | 改代码 + 重新构建 |

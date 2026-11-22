@@ -153,15 +153,15 @@ export function applyClientScenesMockEnv(
   baseUrl: string,
 ): void {
   environment.DLMETA_BASE_URL = baseUrl;
-  environment.ZCODE_TEST_BASE_URL = baseUrl;
-  environment.ZCODE_ENDPOINT_ORIGIN = baseUrl;
+  environment.DLMETA_TEST_BASE_URL = baseUrl;
+  environment.DLMETA_ENDPOINT_ORIGIN = baseUrl;
 }
 
 export function clearClientScenesMockEnv(
   environment: Record<string, string | undefined>,
   baseUrl: string,
 ): void {
-  for (const key of ["DLMETA_BASE_URL", "ZCODE_TEST_BASE_URL", "ZCODE_ENDPOINT_ORIGIN"] as const) {
+  for (const key of ["DLMETA_BASE_URL", "DLMETA_TEST_BASE_URL", "DLMETA_ENDPOINT_ORIGIN"] as const) {
     if (environment[key] === baseUrl) {
       delete environment[key];
     }

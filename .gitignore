@@ -85,3 +85,6 @@ packages/desktop/build/generated/
 # qgraphflow 技能按需生成的架构图产物（diagram.svg/graph.json/index.html），
 # 每次重跑都会覆盖，不入库也不参与推送工作区检查。
 docs/qgraphflow/
+
+# 构建期私有默认配置（build-defaults.json）：机器相关的灼入地址，不入库。
+config/private/

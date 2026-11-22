@@ -156,7 +156,7 @@ describe("Coding Plan E2E mock env", () => {
     clearCodingPlanUpgradeMockEnv(environment, upgradeBaseUrl);
 
     expect(environment.DLMETA_BASE_URL).toBe(teamBaseUrl);
-    expect(environment.ZCODE_ENDPOINT_ORIGIN).toBe(teamBaseUrl);
+    expect(environment.DLMETA_ENDPOINT_ORIGIN).toBe(teamBaseUrl);
     expect(environment.ZCODE_E2E_CODING_PLAN_MOCK_URL).toBe(teamBaseUrl);
   });
 
@@ -170,7 +170,7 @@ describe("Coding Plan E2E mock env", () => {
     clearCodingPlanTeamMockEnv(environment, teamBaseUrl);
 
     expect(environment.DLMETA_BASE_URL).toBe(upgradeBaseUrl);
-    expect(environment.ZCODE_ENDPOINT_ORIGIN).toBe(upgradeBaseUrl);
+    expect(environment.DLMETA_ENDPOINT_ORIGIN).toBe(upgradeBaseUrl);
     expect(environment.ZCODE_E2E_CODING_PLAN_MOCK_URL).toBe(upgradeBaseUrl);
   });
 

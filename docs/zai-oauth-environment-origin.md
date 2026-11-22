@@ -16,7 +16,7 @@ ZAI OAuth 登录入口当前使用 `/api/oauth` 前缀，生产默认入口为 `
 ## 测试环境配置
 
 ```env
-ZCODE_TEST_BASE_URL=https://zcode.z.ai
+DLMETA_TEST_BASE_URL=https://zcode.z.ai
 ZAI_TEST_OAUTH_CLIENT_ID=client_P8X5CMWmlaRO9gyO-KSqtg
 ZAI_TEST_OAUTH_ORIGIN=https://chat.z.ai
 ZAI_TEST_BUSINESS_BASE_URL=https://api.z.ai
@@ -27,7 +27,7 @@ ZAI_TEST_BUSINESS_BASE_URL=https://api.z.ai
 正式环境在 `.env.production` 显式配置生产 client id：
 
 ```env
-ZCODE_PRODUCTION_BASE_URL=https://zcode.z.ai
+DLMETA_PRODUCTION_BASE_URL=https://zcode.z.ai
 ZAI_PRODUCTION_OAUTH_ORIGIN=https://chat.z.ai
 ZAI_PRODUCTION_BUSINESS_BASE_URL=https://api.z.ai
 ZAI_PRODUCTION_OAUTH_CLIENT_ID=client_P8X5CMWmlaRO9gyO-KSqtg

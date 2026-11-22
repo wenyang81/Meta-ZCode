@@ -87,9 +87,9 @@ export interface RuntimeZCodeEndpointEnv {
   [key: string]: string | undefined;
   ZCODE_ENV?: string;
   DLMETA_BASE_URL?: string;
-  ZCODE_ENDPOINT_ORIGIN?: string;
-  ZCODE_TEST_BASE_URL?: string;
-  ZCODE_PRODUCTION_BASE_URL?: string;
+  DLMETA_ENDPOINT_ORIGIN?: string;
+  DLMETA_TEST_BASE_URL?: string;
+  DLMETA_PRODUCTION_BASE_URL?: string;
 }
 
 export interface RuntimeBigModelApiEnv {
@@ -218,14 +218,14 @@ export function resolveRuntimeZCodeEndpointOrigin(
   const zcodeEnv = resolveRuntimeZCodeEnv(env);
   const scopedBaseOrigin =
     zcodeEnv === "production"
-      ? readRuntimeEnvValue(env, "ZCODE_PRODUCTION_BASE_URL")
-      : readRuntimeEnvValue(env, "ZCODE_TEST_BASE_URL");
+      ? readRuntimeEnvValue(env, "DLMETA_PRODUCTION_BASE_URL")
+      : readRuntimeEnvValue(env, "DLMETA_TEST_BASE_URL");
 
   return resolveZCodeEndpointOrigin({
     env: zcodeEnv,
     envBaseOrigin:
       readRuntimeEnvValue(env, "DLMETA_BASE_URL") ??
-      readRuntimeEnvValue(env, "ZCODE_ENDPOINT_ORIGIN") ??
+      readRuntimeEnvValue(env, "DLMETA_ENDPOINT_ORIGIN") ??
       scopedBaseOrigin,
     overrideOrigin: options?.overrideOrigin,
   });

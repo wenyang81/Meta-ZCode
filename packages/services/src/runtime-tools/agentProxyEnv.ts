@@ -108,7 +108,7 @@ export function buildAgentEndpointOriginEnv(
     return {};
   }
   // DLMETA_BASE_URL 是 resolveRuntimeZCodeEndpointOrigin 读取 envBaseOrigin 的最高优先级键，
-  // 因此能同时压过继承来的 ZCODE_ENDPOINT_ORIGIN。
+  // 因此能同时压过继承来的 DLMETA_ENDPOINT_ORIGIN。
   return { DLMETA_BASE_URL: trimmed };
 }
 

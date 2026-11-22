@@ -266,8 +266,8 @@ export async function prepareAccessToken401Fixture(options: {
     ZAI_BUSINESS_BASE_URL: baseUrl,
     ZAI_OAUTH_USERINFO_URL: `${baseUrl}${preserveSession ? "/api/oauth/userinfo" : "/api/biz/customer/getCustomerInfo"}`,
     DLMETA_BASE_URL: controlBaseUrl,
-    ZCODE_TEST_BASE_URL: controlBaseUrl,
-    ZCODE_ENDPOINT_ORIGIN: controlBaseUrl,
+    DLMETA_TEST_BASE_URL: controlBaseUrl,
+    DLMETA_ENDPOINT_ORIGIN: controlBaseUrl,
   };
   const previous = Object.fromEntries(Object.keys(envPatch).map((key) => [key, process.env[key]]));
   Object.assign(process.env, envPatch);

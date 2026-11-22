@@ -11,6 +11,13 @@
 
 - **左侧列表**：默认只有「融智坊」组与 MetaRouter 一个条目；上游智谱预设
   （Z.ai / Start Plan）不再出现在默认列表。
+- **初始选中回落**：进入模型设置页没有有效选中项时，初始落点**直接取侧栏第一项**
+  （「融智坊」组 = MetaRouter；多个实例时取排序后的第一个）。上游的初始优先级
+  （先挑 Coding Plan / Team Plan / preset 连接方式项再映射成 Start Plan preset key）
+  以智谱预设仍在侧栏为前提，fork 侧栏已无预设组，该 key 解析不到会让右侧详情拿到
+  `selectedNavItem=null` 永久卡「加载中」，且纠偏 effect 因选中值与回落值恒等不再触发；
+  因此连接方式优先级仅在侧栏为空（上游形态）时兜底（2026-11-20 修复，
+  `resolveFallbackModelProviderNodeKey`）。
 - **添加供应商目录**：顶部新增「融智坊」组，只放 MetaRouter 卡片；原「智谱」组
   取消，四个模板（Z.ai Coding Plan / Z.ai API / BigModel Coding Plan / BigModel API）
   并入「其他」组——上游产品仍可添加，只是不再置顶、不再预置。

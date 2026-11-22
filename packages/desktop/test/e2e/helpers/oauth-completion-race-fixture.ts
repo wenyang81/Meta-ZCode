@@ -260,8 +260,8 @@ export async function prepareOAuthCompletionRaceFixture(
     ZCODE_E2E_OAUTH_RACE_URL: baseUrl,
     ZCODE_CREDENTIAL_SECRET: "oauth-completion-race-fixture",
     DLMETA_BASE_URL: baseUrl,
-    ZCODE_TEST_BASE_URL: baseUrl,
-    ZCODE_ENDPOINT_ORIGIN: baseUrl,
+    DLMETA_TEST_BASE_URL: baseUrl,
+    DLMETA_ENDPOINT_ORIGIN: baseUrl,
     BIGMODEL_API_BASE_URL: baseUrl,
     BIGMODEL_OAUTH_USERINFO_URL: `${baseUrl}/api/biz/customer/getCustomerInfo`,
     // 登录成功会触发套餐刷新；只覆盖换证 URL 仍会把合成 token 发往真实业务域。
