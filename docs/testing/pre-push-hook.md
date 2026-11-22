@@ -5,7 +5,7 @@ Husky 的 `.husky/pre-push` 使用当前 PATH 中的 Node / pnpm，执行 `pnpm 
 
 ```text
 Git push ref 输入 → 清理 Git local env → 工作区与目标检查
-                                      → 远程目标清单一致性 → lint → 过时文档措辞 → schema → 架构工具测试 → 变更架构检查 → 受影响工程测试
+                                      → 远程目标清单一致性 → lint → 过时文档措辞 → i18n 完整性 → schema → 架构工具测试 → 变更架构检查 → 受影响工程测试
 ```
 
 - 已暂存、未暂存或未跟踪修改均阻止 push；忽略 Git 已忽略的文件。
@@ -16,6 +16,7 @@ Git push ref 输入 → 清理 Git local env → 工作区与目标检查
 - 无效的显式架构基线仍失败。工程测试保留 remote SHA / 首推 staging merge-base / 手动 upstream 的基线语义；无效基线不能静默跳过。
 - Git local env 必须先清理，避免工程测试的临时 Git 仓库误操作当前仓库。
 - 过时文档措辞检查（`pnpm docs:stale-phrases:check`，`scripts/check-stale-doc-phrases.mjs`）：规则改了以后，旧说法常留在复述这条规则的其他文档里。脚本登记已作废的说法，扫描 `docs/` 与 `apps/zcode-cli/docs/` 的 Markdown，出现即失败并指向现行规则；`docs/plans/`、`docs/v4-refactor/` 是历史记录，不检查。改规则时把旧说法加进登记表。
+- i18n 完整性检查（`pnpm i18n:check`，`scripts/check-i18n-locales.mjs`）：`formatMessage` / 局部别名 `format` 首参 `id:` 引用的静态 key 必须存在于 `packages/ui/src/i18n/locales` 全部语言包，模板 id 按 `${` 前缀做前缀匹配；三元条件位置的操作数（枚举值等）不算文案。语言包无类型约束、缺 key 不报编译错，界面会直接渲染原始 key 字符串（2026-11-20 `metarouterSetup.action` 五包全缺），上游同步又会带回只改部分语言的 key，所以进 push 合同。存量缺口登记在 `scripts/i18n-locales-baseline.json`（主要是 ja/ko/ru 滞后），门禁只拦比基线更差的引用；补齐翻译或删除引用后必须同时删基线条目。已知边界：`id:` 传变量、常量拼接（`I18N_PREFIX + x`）与 `messageId` prop 缺省值静态不可判定，靠评审把关。
 - 远程目标清单一致性检查（`pnpm check:e2e-remote-targets`）直接比较内部队列声明与公开 JSON，不依赖 affected 的 import 图。只有私有 harness 目录不存在时跳过；有队列时清单缺失、损坏或漂移均阻止 push，且检查不改写文件。
 - 任何检查失败均阻止 push；工作区检查也可独立执行 node scripts/check-push-worktree.mjs。
 
