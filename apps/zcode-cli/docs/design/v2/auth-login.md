@@ -239,7 +239,7 @@ redact the key and render only `/login <provider>-coding-plan-api-key
 Setup uses `NodePersonalProviderConfigRepository` and
 `NodeModelSelectionConfigRepository.saveConfiguredDefault` to update the selected
 built-in account provider/model. The path is resolved from the explicit
-`personalProviderConfigPath`, then `ZCODE_PERSONAL_PROVIDER_CONFIG_FILE`, then
+`personalProviderConfigPath`, then `DLMETA_PERSONAL_PROVIDER_CONFIG_FILE`, then
 the shared personal provider configuration alongside the credential store.
 Existing personal providers are preserved, including the supported legacy config
 import on first write. OAuth tokens and account API keys are not written by
