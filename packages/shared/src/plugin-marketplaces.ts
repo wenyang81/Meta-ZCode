@@ -9,6 +9,10 @@ export interface DefaultPluginMarketplace {
 
 export const ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
 
+// 构建期灼入的品牌市场源（scripts/build-time-config.mjs）；未灼入的 bundle 里该标识不存在，
+// typeof 守卫回落上游 CDN，与 zcodeEndpoint.ts 的 __ZCODE_DEFAULT_ENDPOINT_ORIGIN__ 同模式。
+declare const __ZCODE_PLUGIN_MARKETPLACE_URL__: string;
+
 /**
  * Claude Code 官方市场（GitHub git 源）。它不是 ZCode 的强依赖：GitHub 不可达时刷新必然失败，
  * 该失败不应作为错误提示打扰用户，UI 侧按此 id 静默处理其刷新失败（任何原因）。
@@ -41,8 +45,17 @@ export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [
   {
     // ZCode 官方唯一市场：本地 seed 分片与 CDN 分片在 Agent storage 内合并。
     // CDN manifest 的 name 必须与该 canonical id 一致。
+    // 市场源走 B 档 define：品牌版构建期用 DLMETA_BUILD_PLUGIN_MARKETPLACE_URL 灼入融智坊
+    // 管理端的完整 manifest URL（含路径），灼入由 scripts/build-time-config.mjs 完成；
+    // 未灼入（dev/web/CLI/测试）回落上游官方 CDN，与 DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN 同口径。
+    // marketplace id 保持 zcode-plugins-official 不改名：内置插件 id、默认启用名单、退役名单
+    // 都以 `@zcode-plugins-official` 为后缀，改名是全仓爆炸半径，换源只需要换 source。
     id: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
-    source: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+    source:
+      typeof __ZCODE_PLUGIN_MARKETPLACE_URL__ !== "undefined" &&
+      __ZCODE_PLUGIN_MARKETPLACE_URL__.trim()
+        ? __ZCODE_PLUGIN_MARKETPLACE_URL__.trim()
+        : "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
     name: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
     description: "Official ZCode plugins marketplace: built-in and community plugins for ZCode.",
     pluginCount: 0,

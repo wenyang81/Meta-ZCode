@@ -49,6 +49,9 @@ export async function resolveBuildTimeConfig(
     // 空 = 不灼入，源码回落上游默认控制面；验证包用它把默认 origin 烤成本机/内网地址。
     // 二开自有命名空间 DLMETA_*，与上游 ZCode 共存的机器互不影响（上游不读 DLMETA_ 前缀）。
     buildDefaultEndpointOrigin: pickValue(env, defaults, "DLMETA_BUILD_DEFAULT_ENDPOINT_ORIGIN"),
+    // 空 = 不灼入，插件市场源回落上游官方 CDN；灼入后品牌版默认市场指向融智坊管理端。
+    // 值是完整 manifest URL（含路径），管理端自行决定服务路径。
+    pluginMarketplaceUrl: pickValue(env, defaults, "DLMETA_BUILD_PLUGIN_MARKETPLACE_URL"),
   };
 }
 
@@ -58,5 +61,6 @@ export function createBuildTimeConfigDefines(config) {
     __ZCODE_TELEMETRY_REPORT_ENDPOINT__: JSON.stringify(config.telemetryReportEndpoint),
     __ZCODE_AUTO_UPDATE_ENABLED__: JSON.stringify(config.autoUpdateEnabled),
     __ZCODE_DEFAULT_ENDPOINT_ORIGIN__: JSON.stringify(config.buildDefaultEndpointOrigin),
+    __ZCODE_PLUGIN_MARKETPLACE_URL__: JSON.stringify(config.pluginMarketplaceUrl),
   };
 }
