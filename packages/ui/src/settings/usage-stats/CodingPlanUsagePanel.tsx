@@ -18,7 +18,7 @@ import { buildCodingPlanQuotaResetDialogConfig } from "@/components/coding-plan-
 import { Button } from "@/components/ui/button.js";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS, METAROUTER_PLAN_PROVIDER_ID } from "@zcode/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useUsageEntitlement } from "@/hooks/useUsageEntitlement.js";
 import { useCodingPlanQuotaResetUi } from "@/hooks/useCodingPlanQuotaResetUi.js";
@@ -161,6 +161,23 @@ export function CodingPlanUsagePanel({
     }),
     refreshOnMount: false,
   });
+  // 融智坊自有套餐（metarouter-plan）：凭据由 host 侧 provider 用 OAuth JWT 解析，
+  // 不传 accountAccess；快照 active 与否决定额度卡是否展示。
+  const fusionFinLabEntitlement = useUsageEntitlement({
+    enabled:
+      !loadingSources && effectiveProviderId === METAROUTER_PLAN_PROVIDER_ID,
+    includeSubscription: true,
+    preferredProviderId: METAROUTER_PLAN_PROVIDER_ID,
+    allowDisabledPreferredProvider: true,
+    requirePreferredProvider: true,
+    allowEnvApiKey: false,
+    cacheKey: buildUsageEntitlementCacheKey({
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // metarouter-plan 无 provider settings 指纹；账号变化经 authScope 隔离（useUsageEntitlement）。
+      providerFingerprint: "",
+    }),
+    refreshOnMount: false,
+  });
   const teamEntitlement = useUsageEntitlement({
     // 原硬绑 bigmodelCodingPlan providerId，zai team source 永远进不来。
     // 改为按 effectiveSourceIsTeamPlan 路由，providerId 按 effectiveSource 动态取，
@@ -182,7 +199,9 @@ export function CodingPlanUsagePanel({
     ? teamEntitlement
     : effectiveProviderId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
       ? zaiEntitlement
-      : bigmodelEntitlement;
+      : effectiveProviderId === METAROUTER_PLAN_PROVIDER_ID
+        ? fusionFinLabEntitlement
+        : bigmodelEntitlement;
   const effectiveEntitlementSnapshot = effectiveEntitlement.snapshot;
   const effectiveEntitlementRefresh = effectiveEntitlement.refresh;
   const handleResetEntitlementRefresh = useCallback(async () => {
@@ -257,6 +276,7 @@ export function CodingPlanUsagePanel({
           <CodingPlanQuotaCards
             quota={effectiveEntitlementSnapshot?.quota ?? snapshot.quota}
             mcpQuotaLimit={resolveMcpQuotaLimit(effectiveEntitlementSnapshot)}
+            partial={effectiveEntitlementSnapshot?.partial === true}
             generatedAt={snapshot.generatedAt}
             sourceKey={effectiveSource?.id}
             preferredProviderId={effectiveProviderId}
@@ -319,6 +339,7 @@ function CodingPlanRangeSelector({
 function CodingPlanQuotaCards({
   quota,
   mcpQuotaLimit,
+  partial,
   generatedAt,
   sourceKey,
   preferredProviderId,
@@ -329,6 +350,8 @@ function CodingPlanQuotaCards({
   quota: UsageQuotaSnapshot | null;
   /** 官方 Server MCP 额度不在 quota.limits[] 里，由 entitlement 快照的独立字段传入。 */
   mcpQuotaLimit: UsageQuotaLimit | null;
+  /** 融智坊套餐聚合行部分 key 查询失败（MyUsageSummaryVO.partial），展示「数据不完整」角标。 */
+  partial: boolean;
   generatedAt: number;
   sourceKey: string | undefined;
   preferredProviderId: string | undefined;
@@ -372,6 +395,13 @@ function CodingPlanQuotaCards({
     },
   ]);
   const cards = [
+    {
+      key: "total",
+      // 融智坊总量卡：unit=0 表示无时间窗口的 token 总量包（无重置时间）。
+      label: intl.formatMessage({ id: "settings.usage.entitlementTotalUsage" }),
+      limit: findCodingPlanQuotaLimit(limits, "TOKENS_LIMIT", 0),
+      progressColor: "var(--color-usage-chart-1)",
+    },
     {
       key: "fiveHour",
       label: intl.formatMessage({
@@ -447,6 +477,11 @@ function CodingPlanQuotaCards({
           <h3 className="text-ui-lg font-medium text-foreground">
             {intl.formatMessage({ id: "settings.usage.quotaTitle" })}
           </h3>
+          {partial ? (
+            <span className="rounded-full border border-border bg-surface px-1.5 py-px text-ui-xs text-foreground-subtle">
+              {intl.formatMessage({ id: "settings.usage.partialData" })}
+            </span>
+          ) : null}
           {(fiveHourCardVisible && resetUi.entry) || (weeklyCardVisible && resetUi.week.entry) ? (
             <CodingPlanQuotaResetOpportunity
               count={opportunityBadge.count}

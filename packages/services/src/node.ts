@@ -3056,6 +3056,9 @@ export function createLocalServices(options: {
         accountRequestAuthService,
         zcodeAgentService,
         officialMcpCredentialSource,
+        // metarouter-plan（融智坊自有套餐）权益链路复用 OAuth CLI 登录的同一份 JWT，
+        // 与 clientConfigService 的 resolveZcodeJwtToken 同源（node.ts:3066 先例）。
+        resolveZcodeJwtToken: () => credentialService.load("zcodejwttoken"),
       }),
     )
     .register(ICodingPlanSubscriptionService, codingPlanSubscriptionService)

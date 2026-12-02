@@ -261,6 +261,8 @@ export function CodingPlanUsageRemainingPanel({
   const fiveHourTokenLimit = findCodingPlanQuotaLimit(limits, "TOKENS_LIMIT", 3, 5);
   const weeklyTokenLimit = findCodingPlanQuotaLimit(limits, "TOKENS_LIMIT", 6);
   const monthlyToolLimit = findCodingPlanQuotaLimit(limits, "TIME_LIMIT", 5, 1);
+  // 融智坊总量卡：unit=0 表示无时间窗口的 token 总量包（无重置时间）。
+  const totalTokenLimit = findCodingPlanQuotaLimit(limits, "TOKENS_LIMIT", 0);
   const mcpQuotaLimit = resolveMcpQuotaLimit(state.visibleSnapshot);
   const fiveHourResetTime = fiveHourTokenLimit?.nextResetTime
     ? formatQuotaResetTime({
@@ -387,6 +389,12 @@ export function CodingPlanUsageRemainingPanel({
           </div>
         ) : (
           <>
+            {totalTokenLimit ? (
+              <UsageLimitRow
+                label={intl.formatMessage({ id: "sidebar.usage.plan.totalTokens" })}
+                value={formatQuotaRemainingPercentage(locale, totalTokenLimit)}
+              />
+            ) : null}
             {fiveHourTokenLimit ? (
               <UsageLimitRow
                 label={intl.formatMessage({

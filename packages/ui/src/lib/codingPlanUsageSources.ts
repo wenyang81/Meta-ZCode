@@ -1,5 +1,6 @@
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
+  METAROUTER_PLAN_PROVIDER_ID,
   getModelProviderFamilySpec,
   resolveModelProviderFamilySpecByProviderId,
   type ProviderFamilyConnectionSelectionSettings,
@@ -42,7 +43,9 @@ export function buildPersonalCodingPlanUsageSource({
       normalizedLabel ||
       (providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
         ? "Z.ai - Coding Plan"
-        : "BigModel - Coding Plan"),
+        : providerId === METAROUTER_PLAN_PROVIDER_ID
+          ? "融智坊 - Coding Plan"
+          : "BigModel - Coding Plan"),
   };
 }
 

@@ -27,7 +27,12 @@ import type {
   UserInfo,
   ZCodeInteractionBehavior,
 } from "@zcode/shared";
-import { BUILTIN_MODEL_PROVIDER_IDS, isLocale } from "@zcode/shared";
+import {
+  BUILTIN_MODEL_PROVIDER_IDS,
+  isLocale,
+  isZaiBigModelPlanEntryVisible,
+  METAROUTER_PLAN_PROVIDER_ID,
+} from "@zcode/shared";
 import {
   TID_SETTINGS_BACK_BUTTON,
   TID_SETTINGS_PAGE,
@@ -533,6 +538,23 @@ export function SettingsPage({
     }),
     refreshOnMount: true,
   });
+  // 融智坊自有套餐（metarouter-plan）：账号级来源，不依赖 zai/bigmodel 的
+  // provider settings accountAccess；凭据是 OAuth JWT，由 host 侧 provider 解析。
+  // 无 zcodejwttoken（未登录）时服务端返回 not_authenticated，快照按空态消费。
+  const usageFusionFinLabEntitlement = useUsageEntitlement({
+    enabled: activeSection === "usage" && !usageProviderSettingsLoading,
+    includeSubscription: true,
+    preferredProviderId: METAROUTER_PLAN_PROVIDER_ID,
+    allowDisabledPreferredProvider: true,
+    requirePreferredProvider: true,
+    allowEnvApiKey: false,
+    cacheKey: buildUsageEntitlementCacheKey({
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // metarouter-plan 无 provider settings 指纹；账号变化经 authScope 隔离（useUsageEntitlement）。
+      providerFingerprint: "",
+    }),
+    refreshOnMount: true,
+  });
   // 原只拉 bigmodel family 的企业 pricing，zai team plan 在使用统计页
   // 永远拿不到 team project 上下文；后续又误用 Individual Provider 的权益作为 Team
   // 商品门禁，导致仅有 Team Plan 的账号仍然没有 Usage 来源。企业商品只依赖对应的
@@ -567,7 +589,27 @@ export function SettingsPage({
   });
   const usagePersonalCodingPlanSources = useMemo(() => {
     const sources: CodingPlanUsageSource[] = [];
+    // 融智坊自有套餐优先：它是二开发行的默认套餐，zai/bigmodel 残留账号不应抢占 tab 位。
     if (
+      hasActiveCodingPlanSnapshot(
+        usageFusionFinLabEntitlement.snapshot,
+        METAROUTER_PLAN_PROVIDER_ID,
+      )
+    ) {
+      sources.push(
+        buildPersonalCodingPlanUsageSource({
+          providerId: METAROUTER_PLAN_PROVIDER_ID,
+          // metarouter-plan 不参与 zai/bigmodel accountAccess 体系；面板只消费
+          // providerId 与快照，凭据由 host 侧 provider 用 OAuth JWT 解析。
+          accountAccess: {
+            mode: "individual-coding-plan",
+          } as CodingPlanUsageSource["accountAccess"],
+          label: "融智坊 - Coding Plan",
+        }),
+      );
+    }
+    if (
+      isZaiBigModelPlanEntryVisible() &&
       usageZaiProviderAccess &&
       hasActiveCodingPlanSnapshot(
         usageZaiEntitlement.snapshot,
@@ -583,6 +625,7 @@ export function SettingsPage({
       );
     }
     if (
+      isZaiBigModelPlanEntryVisible() &&
       usageBigmodelProviderAccess &&
       hasActiveCodingPlanSnapshot(
         usageBigmodelEntitlement.snapshot,
@@ -602,39 +645,44 @@ export function SettingsPage({
     usageBigmodelEntitlement.snapshot,
     usageBigmodelProvider,
     usageBigmodelProviderAccess,
+    usageFusionFinLabEntitlement.snapshot,
     usageZaiEntitlement.snapshot,
     usageZaiProvider,
     usageZaiProviderAccess,
   ]);
   const usageTeamCodingPlanSources = useMemo(
     () =>
-      buildCodingPlanUsageSources({
-        accountAccesses: {
-          ...(resolveEntitledAccountProviderAccess(
-            usageProviderSettingsView,
-            BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan,
-          )?.access
-            ? {
-                zai: resolveEntitledAccountProviderAccess(
-                  usageProviderSettingsView,
-                  BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan,
-                )!.access,
-              }
-            : {}),
-          ...(resolveEntitledAccountProviderAccess(
-            usageProviderSettingsView,
-            BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
-          )?.access
-            ? {
-                bigmodel: resolveEntitledAccountProviderAccess(
-                  usageProviderSettingsView,
-                  BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
-                )!.access,
-              }
-            : {}),
-        },
-        subscribedTeamProducts: usageSubscribedTeamProducts,
-      }),
+      // B 档：Z.ai/BigModel 套餐入口隐藏（docs/fusionfinlab-plan-usage.md）。
+      // 生成逻辑保留，恢复可见性时只改 isZaiBigModelPlanEntryVisible。
+      isZaiBigModelPlanEntryVisible()
+        ? buildCodingPlanUsageSources({
+            accountAccesses: {
+              ...(resolveEntitledAccountProviderAccess(
+                usageProviderSettingsView,
+                BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan,
+              )?.access
+                ? {
+                    zai: resolveEntitledAccountProviderAccess(
+                      usageProviderSettingsView,
+                      BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan,
+                    )!.access,
+                  }
+                : {}),
+              ...(resolveEntitledAccountProviderAccess(
+                usageProviderSettingsView,
+                BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
+              )?.access
+                ? {
+                    bigmodel: resolveEntitledAccountProviderAccess(
+                      usageProviderSettingsView,
+                      BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
+                    )!.access,
+                  }
+                : {}),
+            },
+            subscribedTeamProducts: usageSubscribedTeamProducts,
+          })
+        : [],
     [usageProviderSettingsView, usageSubscribedTeamProducts],
   );
   const usageCodingPlanSources = useMemo(

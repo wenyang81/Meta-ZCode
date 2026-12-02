@@ -10,6 +10,7 @@ import type {
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   isStartPlanModelProviderId,
+  isZaiBigModelPlanEntryVisible,
   resolveModelProviderFamilySpecByProviderId,
   resolveProviderFamilyDomainFromOAuthProvider,
   type OAuthProviderId,
@@ -104,13 +105,16 @@ export function useModelProviderNavigation({
 
   const codingPlanItems = useMemo(
     () =>
-      CODING_PLAN_PROVIDER_SPECS.filter((spec) =>
-        shouldShowCodingPlanForProviderFamilyDomain(
-          spec.oauthProviderId,
-          // Bug 原因：国内无关联账号家族为空，Start 走“全部显示”分支，出现两个 Start 入口。
-          isStartPlanModelProviderId(spec.id) ? startPlanFamilyDomain : providerFamilyDomain,
-          availableFamilies,
-        ),
+      CODING_PLAN_PROVIDER_SPECS.filter(
+        (spec) =>
+          // B 档：Z.ai/BigModel 套餐卡按可见性收口隐藏（docs/fusionfinlab-plan-usage.md §4-B3）。
+          isZaiBigModelPlanEntryVisible() &&
+          shouldShowCodingPlanForProviderFamilyDomain(
+            spec.oauthProviderId,
+            // Bug 原因：国内无关联账号家族为空，Start 走“全部显示”分支，出现两个 Start 入口。
+            isStartPlanModelProviderId(spec.id) ? startPlanFamilyDomain : providerFamilyDomain,
+            availableFamilies,
+          ),
       ).map((spec) => {
         const provider = modelProviders.find((item) => item.providerId === spec.id) ?? null;
         const accountEntitled = entitledAccountProviderIds.has(spec.id);

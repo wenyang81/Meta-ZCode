@@ -68,6 +68,20 @@ export function isCodingPlanModelProviderId(id: string): boolean {
   );
 }
 
+/**
+ * 融智坊自有套餐（MetaRouter 网关）的权益 providerId。
+ *
+ * 有意不放进 BUILTIN_MODEL_PROVIDER_IDS：那组 id 与 OAuth provider 体系（keyof
+ * BuiltinOAuthProviderId）绑定，而融智坊套餐走 API Key 网关 + 融智坊 OAuth JWT，
+ * 不参与 zai/bigmodel 的 OAuth 家族。权益链路按此 id 精确分发，见
+ * packages/services/src/usage-stats/providers/fusionfinlabPlanQuotaProvider.ts。
+ */
+export const METAROUTER_PLAN_PROVIDER_ID = "account:metarouter-plan";
+
+export function isMetarouterPlanProviderId(id: string): boolean {
+  return id === METAROUTER_PLAN_PROVIDER_ID;
+}
+
 /** 一个正式 Model 的连通性测试结果。 */
 export type ModelConnectivityResult =
   | { readonly success: true }

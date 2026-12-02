@@ -19,6 +19,8 @@ import {
 } from "@/hooks/useCodingPlanEntryPlanList.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { reportCodingPlanUpgradeClick } from "@/lib/codingPlanFunnelTelemetry.js";
+import { METAROUTER_PLAN_PROVIDER_ID } from "@zcode/shared";
+import { RENDERER_ZCODE_ENDPOINT_URLS } from "@/lib/rendererZCodeEndpoint.js";
 
 interface CodingPlanUpgradeDialogContextValue {
   inventory: CodingPlanEntryInventory;
@@ -47,6 +49,22 @@ export function CodingPlanUpgradeDialogProvider({ children }: { children: ReactN
       nextTarget: CodingPlanUpgradeDialogTarget,
       observation?: { signal: AbortSignal; onResult: (opened: boolean) => void },
     ) => {
+      // 融智坊自有套餐（metarouter-plan）：升级/购买跳 portal 套餐页（同 endpoint origin 链），
+      // 不进 zai/bigmodel 官网 webview（docs/fusionfinlab-plan-usage.md §3.3/§4-A7）。
+      // 拦截点在 abort 监听挂载之前，只需回报结果即可，无监听残留。
+      if (nextTarget.providerId === METAROUTER_PLAN_PROVIDER_ID) {
+        try {
+          platform.openExternal?.(
+            new URL("/products", RENDERER_ZCODE_ENDPOINT_URLS.origin).toString(),
+          );
+        } catch {
+          // 打不开系统浏览器时静默失败：入口仍返回 true，避免观察者悬挂。
+        }
+        if (observation && !observation.signal.aborted) {
+          observation.onResult(true);
+        }
+        return true;
+      }
       // 所有入口统一守卫；查询完成后不自动重放之前被拦截的点击。
       const { status, entryPlanList } = inventoryRef.current;
       if (observation?.signal.aborted) return false;

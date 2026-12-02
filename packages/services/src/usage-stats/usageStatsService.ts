@@ -16,7 +16,7 @@ import type {
   UsageStatsRequest,
   UsageStatsSnapshot,
 } from "@zcode/shared";
-import { isCodingPlanModelProviderId } from "@zcode/shared";
+import { isCodingPlanModelProviderId, isMetarouterPlanProviderId } from "@zcode/shared";
 import type { OAuthAccountMaterial } from "#src/oauth/repo/oauthCredentialRepo.js";
 import type { IAccountRequestAuthService } from "../model-provider/accountRequestAuthService.js";
 import type { IZCodeAgentService } from "../zcode-agent/zcodeAgent.js";
@@ -26,6 +26,9 @@ import {
   type UsageApiAuthorizationRequest,
   type UsageApiAuthorization,
 } from "./providers/bigmodelUsageQuotaProvider.js";
+import {
+  FusionFinLabPlanQuotaProvider,
+} from "./providers/fusionfinlabPlanQuotaProvider.js";
 import type { OfficialMcpCredentialSource } from "./providers/zcodeMcpQuotaProvider.js";
 
 interface UsageStatsServiceDependencies {
@@ -46,6 +49,11 @@ interface UsageStatsServiceDependencies {
    * 缺省时 entitlement 快照不含 MCP 额度。
    */
   officialMcpCredentialSource?: OfficialMcpCredentialSource;
+  /**
+   * 融智坊 OAuth JWT（zcodejwttoken），metarouter-plan 权益/用量链路的唯一凭据。
+   * 与 OAuth CLI 登录、client config 同源；缺省时融智坊套餐按未登录降级。
+   */
+  resolveZcodeJwtToken?: import("@zcode/shared").ZCodeJwtTokenResolver;
 }
 
 const CODING_PLAN_REGULAR_TPS_CACHE_MS = 5 * 60_000;
@@ -66,6 +74,13 @@ export function createUsageStatsService(
     ...(dependencies.officialMcpCredentialSource
       ? { officialMcpCredentialSource: dependencies.officialMcpCredentialSource }
       : {}),
+  });
+  // 融智坊自有套餐走独立链路（现有订单接口 + OAuth JWT），不进 BigModel provider 的
+  // accountAccess/API-Key 授权体系；按 preferredProviderId 精确分发，互不回退。
+  const fusionFinLabProvider = new FusionFinLabPlanQuotaProvider({
+    apiClient: dependencies.apiClient,
+    resolveZcodeJwtToken: dependencies.resolveZcodeJwtToken,
+    env: dependencies.env,
   });
   const regularTpsCache = new Map<string, { expiresAt: number; value: number | undefined }>();
   const regularTpsInFlight = new Map<string, Promise<number | undefined>>();
@@ -92,6 +107,14 @@ export function createUsageStatsService(
     async getCodingPlanUsageSnapshot(
       request: CodingPlanUsageRequest,
     ): Promise<CodingPlanUsageSnapshot> {
+      if (isMetarouterPlanProviderId(request.preferredProviderId)) {
+        return fusionFinLabProvider.getCodingPlanUsageSnapshot({
+          range: request.range,
+          customStartDate: request.customStartDate ?? null,
+          customEndDate: request.customEndDate ?? null,
+          timeZone: request.timeZone,
+        });
+      }
       if (!isCodingPlanProviderId(request.preferredProviderId)) {
         // Coding Plan 页面只允许预置的 Z.AI/BigModel Coding Plan 账号。
         // 普通 provider id 不能进入 monitor 链路，避免误读 API Key 或环境变量。
@@ -164,6 +187,12 @@ export function createUsageStatsService(
     async getEntitlementSnapshot(
       request: UsageEntitlementRequest = {},
     ): Promise<UsageEntitlementSnapshot> {
+      if (
+        request.preferredProviderId !== undefined &&
+        isMetarouterPlanProviderId(request.preferredProviderId)
+      ) {
+        return fusionFinLabProvider.getEntitlementSnapshot();
+      }
       return quotaProvider.getSnapshotForRequest(request);
     },
   };

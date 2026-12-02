@@ -31,6 +31,7 @@ import {
   type ZCodeProviderAccountAccess,
   type ZCodeConfigOption,
   type ZCodeProvider,
+  METAROUTER_PLAN_PROVIDER_ID,
 } from "@zcode/shared";
 import { TID_V4_MODEL_CONFIG, TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
 import type {
@@ -104,6 +105,7 @@ import {
   buildCodingPlanUsageSources,
   type CodingPlanUsageSource,
 } from "@/lib/codingPlanUsageSources.js";
+import { buildUsageEntitlementCacheKey } from "@/lib/usageEntitlementCache.js";
 import {
   type SidebarUsageCodingPlanProviderId,
   type SidebarUsageCodingPlanSourceId,
@@ -740,6 +742,45 @@ function V4ComposerModelControlsImpl({
     cacheKey: contextCodingPlanUsageTeamSource?.id,
     refreshOnMount: false,
   });
+  // 融智坊自有套餐（metarouter-plan）：账号级来源，凭据是 OAuth JWT（host 侧 provider 解析）。
+  // active 时浮层整路接管，不再展示 zai/bigmodel 残留来源（docs/fusionfinlab-plan-usage.md §4-A5/B2）。
+  const fusionFinLabEntitlement = useUsageEntitlement({
+    enabled: !providerSourcesLoading,
+    includeSubscription: true,
+    preferredProviderId: METAROUTER_PLAN_PROVIDER_ID,
+    allowDisabledPreferredProvider: true,
+    requirePreferredProvider: true,
+    allowEnvApiKey: false,
+    cacheKey: buildUsageEntitlementCacheKey({
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // metarouter-plan 无 provider settings 指纹；账号变化经 authScope 隔离（useUsageEntitlement）。
+      providerFingerprint: "",
+    }),
+    refreshOnMount: false,
+  });
+  const fusionFinLabSource = useMemo<CodingPlanUsageSource | null>(() => {
+    const snapshot = fusionFinLabEntitlement.snapshot;
+    if (snapshot?.provider?.id !== METAROUTER_PLAN_PROVIDER_ID) return null;
+    if (
+      snapshot.unavailableReason === "no_plan" ||
+      snapshot.unavailableReason === "not_authenticated" ||
+      snapshot.unavailableReason === "not_configured"
+    ) {
+      return null;
+    }
+    if (!snapshot.subscription?.details.length && snapshot.unavailableReason !== "unavailable") {
+      return null;
+    }
+    return {
+      id: METAROUTER_PLAN_PROVIDER_ID,
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // 浮层只消费 providerId 与快照；凭据由 host 侧 provider 解析，此对象仅满足类型链路。
+      accountAccess: {
+        mode: "individual-coding-plan",
+      } as CodingPlanUsageSource["accountAccess"],
+      label: "融智坊 - Coding Plan",
+    };
+  }, [fusionFinLabEntitlement.snapshot]);
   const refreshTaskEntitlements = useCallback(
     async (options?: UsageEntitlementRefreshOptions) => {
       // Team Plan 的 context 面板使用 sourceId 隔离自己的 freshness key；任务边界刷新时
@@ -820,6 +861,34 @@ function V4ComposerModelControlsImpl({
   const codingPlanUsageRemainingConfig = useMemo<
     ChatCodingPlanUsageRemainingConfig | undefined
   >(() => {
+    // 融智坊套餐 active 时整路接管：账号级浮层，不依赖当前连接方式；
+    // zai/bigmodel 残留来源同时被隐藏（B2），避免两套品牌并排出错误导用户。
+    if (fusionFinLabSource) {
+      return {
+        availableProviders: [
+          {
+            providerId: fusionFinLabSource.providerId,
+            accountAccess: fusionFinLabSource.accountAccess,
+            label: fusionFinLabSource.label,
+          },
+        ],
+        entitlements: [
+          {
+            sourceId: fusionFinLabSource.id,
+            providerId: fusionFinLabSource.providerId,
+            accountAccess: fusionFinLabSource.accountAccess,
+            snapshot: fusionFinLabEntitlement.snapshot,
+            loading: fusionFinLabEntitlement.loading,
+            error: fusionFinLabEntitlement.error,
+          },
+        ],
+        modelProvidersLoading: providerSourcesLoading,
+        onEntitlementRefresh: () => refreshTaskEntitlements({ force: true, silent: true }),
+        onAccess: () => refreshTaskEntitlements({ silent: true, reason: "access" }),
+        onUsageClick: () => handleOpenUsageDetails(fusionFinLabSource.id),
+        selectedProviderId: fusionFinLabSource.id,
+      };
+    }
     if (contextPlanConnection.kind !== "personalCoding" && !contextCodingPlanUsageTeamSource) {
       return undefined;
     }
@@ -833,11 +902,16 @@ function V4ComposerModelControlsImpl({
       selectedProviderId: contextCodingPlanUsageSelectedSourceId,
     };
   }, [
+    codingPlanUsageEntitlements,
     contextCodingPlanUsageProviders,
     contextCodingPlanUsageSelectedSourceId,
     contextCodingPlanUsageTeamSource,
     contextPlanConnection.kind,
-    codingPlanUsageEntitlements,
+    fusionFinLabEntitlement.error,
+    fusionFinLabEntitlement.loading,
+    fusionFinLabEntitlement.snapshot,
+    fusionFinLabSource,
+    handleOpenUsageDetails,
     handleUsageClick,
     providerSourcesLoading,
     refreshTaskEntitlements,

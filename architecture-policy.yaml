@@ -2425,3 +2425,13 @@ exceptions:
       - apps/zcode-cli/packages/contracts/src/tools/codegraph-query.ts
       - apps/zcode-cli/packages/core/src/tool/handlers/codegraph-query.ts
     reason: codegraph 原生工具的注册薄壳（spec docs/codegraph-index.md §4.1 与 §5.5）：contracts 只声明 CodegraphQuery 的入参/出参 schema，core handler 只做入参校验、索引就绪判定与结果投影，解析、存储与新鲜度全部在 managed 模块 biz-codegraph。两处都必须是这个形状才能挂进上游的工具注册循环，按文件登记例外，不接管 contracts 与 core 目录。
+  - id: fusionfinlab-plan-quota-provider-unmanaged-file
+    rule: unmanaged-new-file
+    paths:
+      - packages/services/src/usage-stats/providers/fusionfinlabPlanQuotaProvider.ts
+    reason: 融智坊自有套餐权益/用量 provider（spec docs/fusionfinlab-plan-usage.md §4-A2/A3），与 bigmodelUsageQuotaProvider 同目录同层、同一分发点 usageStatsService；services 为 unmanaged 模块，按文件登记例外，不接管整包。
+  - id: metarouter-plan-visibility-unmanaged-file
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/model-provider-plan-visibility.ts
+    reason: Z.ai/BigModel 套餐入口可见性收口（spec docs/fusionfinlab-plan-usage.md §4-B4），做法对齐 plugin-store-visibility.ts 的单文件常量模块；shared 为 unmanaged 模块，按文件登记例外，不接管整包。

@@ -1,5 +1,6 @@
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
+  METAROUTER_PLAN_PROVIDER_ID,
 } from "@zcode/shared";
 import { logger } from "@/logger.js";
 
@@ -7,7 +8,8 @@ export type SidebarUsageCodingPlanProviderId =
   | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
   | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
   | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan
-  | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan;
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan
+  | typeof METAROUTER_PLAN_PROVIDER_ID;
 export type SidebarUsageCodingPlanSourceId =
   | SidebarUsageCodingPlanProviderId
   | `team:${string}`;
@@ -20,6 +22,7 @@ const SIDEBAR_USAGE_CODING_PLAN_PROVIDER_IDS: SidebarUsageCodingPlanProviderId[]
   BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan,
   BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
   BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
+  METAROUTER_PLAN_PROVIDER_ID,
 ];
 
 function isSidebarUsageCodingPlanProviderId(

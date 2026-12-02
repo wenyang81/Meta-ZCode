@@ -83,6 +83,11 @@ export interface UsageEntitlementSnapshot {
   unavailableReason?: "not_authenticated" | "not_configured" | "no_plan" | "unavailable";
   /** 无可用 Start Plan 时，保留明确过期原因用于展示。 */
   startPlanExpired?: boolean;
+  /**
+   * 融智坊套餐聚合行部分 key 查询失败时为 true（MyUsageSummaryVO.partial）。
+   * 仅作「数据不完整」角标展示，不算错误态；Z.ai/BigModel 快照不填。
+   */
+  partial?: boolean;
   /** 团队订阅明确失效的原因，仅与 no_plan 一起返回。 */
   teamPlanUnavailableReason?: "expired" | "unassigned";
   /** 当前 entitlement 查询对应的个人 / 团队上下文，用于设置页连接方式主判定。 */

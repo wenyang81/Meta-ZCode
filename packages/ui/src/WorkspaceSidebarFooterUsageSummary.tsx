@@ -5,6 +5,8 @@ import { useCodingPlanEntryGate } from "@/settings/CodingPlanEntryButton.js";
 import { useEffect, useMemo } from "react";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
+  isZaiBigModelPlanEntryVisible,
+  METAROUTER_PLAN_PROVIDER_ID,
   normalizeProviderFamilyDomain,
   resolveModelProviderFamilyIdByProviderId,
 } from "@zcode/shared";
@@ -14,6 +16,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import {
   resolveCodingPlanUsageRemainingState,
   type CodingPlanUsageAvailableProvider,
+  type CodingPlanUsageRemainingEntitlement,
 } from "@/CodingPlanUsageRemainingPanel.js";
 import { useProviderSettingsView } from "@/hooks/useProviderSettingsView.js";
 import { useUsageEntitlement } from "@/hooks/useUsageEntitlement.js";
@@ -33,11 +36,12 @@ import {
   resolveCodingPlanEntryPlanState,
   type CodingPlanFunnelContext,
 } from "@/lib/codingPlanFunnelTelemetry.js";
-import { type SidebarUsageCodingPlanProviderId } from "@/lib/sidebarUsageCodingPlanProviderPreference.js";
+import { type SidebarUsageCodingPlanProviderId, type SidebarUsageCodingPlanSourceId } from "@/lib/sidebarUsageCodingPlanProviderPreference.js";
 import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
 import {
   buildCodingPlanUsageSources,
   resolveSidebarCurrentCodingPlanUsageSource,
+  type CodingPlanUsageSource,
 } from "@/lib/codingPlanUsageSources.js";
 import { selectWorkspaceZCodeState, useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
 import { parseCustomProviderIdFromSupplierKey } from "@/lib/modelConfigSync.js";
@@ -105,27 +109,80 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
       ? selectWorkspaceZCodeState(state, workspacePath, workspaceIdentity).selectedSupplierKey
       : "",
   );
+  // 融智坊自有套餐（metarouter-plan）：账号级来源，凭据是 OAuth JWT（host 侧 provider 解析），
+  // 不依赖 zai/bigmodel 的 provider settings accountAccess。active 时优先于 zai/bigmodel 残留来源。
+  const fusionFinLabEntitlement = useUsageEntitlement({
+    enabled: enabled && !providerSourcesLoading,
+    includeSubscription: true,
+    preferredProviderId: METAROUTER_PLAN_PROVIDER_ID,
+    allowDisabledPreferredProvider: true,
+    requirePreferredProvider: true,
+    allowEnvApiKey: false,
+    cacheKey: buildUsageEntitlementCacheKey({
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // metarouter-plan 无 provider settings 指纹；账号变化经 authScope 隔离（useUsageEntitlement）。
+      providerFingerprint: "",
+    }),
+    refreshOnMount: false,
+  });
+  const fusionFinLabSource = useMemo<CodingPlanUsageSource | null>(() => {
+    const snapshot = fusionFinLabEntitlement.snapshot;
+    if (snapshot?.provider?.id !== METAROUTER_PLAN_PROVIDER_ID) return null;
+    if (
+      snapshot.unavailableReason === "no_plan" ||
+      snapshot.unavailableReason === "not_authenticated" ||
+      snapshot.unavailableReason === "not_configured"
+    ) {
+      return null;
+    }
+    if (!snapshot.subscription?.details.length && snapshot.unavailableReason !== "unavailable") {
+      return null;
+    }
+    return {
+      id: METAROUTER_PLAN_PROVIDER_ID,
+      providerId: METAROUTER_PLAN_PROVIDER_ID,
+      // 面板/浮层只消费 providerId 与快照；凭据由 host 侧 provider 解析，此对象仅满足类型链路。
+      accountAccess: {
+        mode: "individual-coding-plan",
+      } as CodingPlanUsageSource["accountAccess"],
+      label: "融智坊 - Coding Plan",
+    };
+  }, [fusionFinLabEntitlement.snapshot]);
   const availableCodingPlanProviders = useMemo(
-    () =>
-      [
-        BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,
-        BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
-      ].flatMap((providerId): CodingPlanUsageAvailableProvider[] => {
-        const access = resolveEntitledAccountProviderAccess(providerSettingsView, providerId);
-        if (!access) return [];
-        return [
-          {
-            providerId,
-            accountAccess: access.access,
-            label:
-              access.label ||
-              (providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-                ? "Z.ai - Coding Plan"
-                : "BigModel - Coding Plan"),
-          },
-        ];
-      }),
-    [providerSettingsView],
+    () => [
+      // 融智坊套餐 active 时排第一（与 current source 优先级一致）。
+      ...(fusionFinLabSource
+        ? [
+            {
+              providerId: fusionFinLabSource.providerId,
+              accountAccess: fusionFinLabSource.accountAccess,
+              label: fusionFinLabSource.label,
+            } satisfies CodingPlanUsageAvailableProvider,
+          ]
+        : []),
+      // B 档：zai/bigmodel 个人来源按可见性收口隐藏。
+      ...(isZaiBigModelPlanEntryVisible()
+        ? [
+            BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,
+            BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+          ].flatMap((providerId): CodingPlanUsageAvailableProvider[] => {
+            const access = resolveEntitledAccountProviderAccess(providerSettingsView, providerId);
+            if (!access) return [];
+            return [
+              {
+                providerId,
+                accountAccess: access.access,
+                label:
+                  access.label ||
+                  (providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
+                    ? "Z.ai - Coding Plan"
+                    : "BigModel - Coding Plan"),
+              },
+            ];
+          })
+        : []),
+    ],
+    [fusionFinLabSource, providerSettingsView],
   );
   const zaiProvider = availableCodingPlanProviders.find(
     (provider) => provider.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,
@@ -192,26 +249,31 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
   );
   const teamSources = useMemo(
     () =>
-      buildCodingPlanUsageSources({
-        accountAccesses: {
-          ...(zaiTeamProvider?.access
-            ? {
-                zai: zaiTeamProvider.access,
-              }
-            : {}),
-          ...(bigmodelTeamProvider?.access
-            ? {
-                bigmodel: bigmodelTeamProvider.access,
-              }
-            : {}),
-        },
-        subscribedTeamProducts,
-      }),
+      // B 档：Z.ai/BigModel 套餐入口隐藏（docs/fusionfinlab-plan-usage.md §4-B2）。
+      isZaiBigModelPlanEntryVisible()
+        ? buildCodingPlanUsageSources({
+            accountAccesses: {
+              ...(zaiTeamProvider?.access
+                ? {
+                    zai: zaiTeamProvider.access,
+                  }
+                : {}),
+              ...(bigmodelTeamProvider?.access
+                ? {
+                    bigmodel: bigmodelTeamProvider.access,
+                  }
+                : {}),
+            },
+            subscribedTeamProducts,
+          })
+        : [],
     [bigmodelTeamProvider?.access, subscribedTeamProducts, zaiTeamProvider?.access],
   );
-  const currentUsageSource = useMemo(
+  const zaiBigModelCurrentUsageSource = useMemo(
     () =>
-      resolveSidebarCurrentCodingPlanUsageSource({
+      // B 档：zai/bigmodel 来源被可见性收口隐藏时不再参与 current source 解析。
+      isZaiBigModelPlanEntryVisible()
+        ? resolveSidebarCurrentCodingPlanUsageSource({
         selections: sharedSettings?.providerFamilyConnectionSelections,
         selectedProviderId: scopedSelectedProviderId,
         accountAccesses: {
@@ -239,7 +301,8 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
             : {}),
         },
         teamSources,
-      }),
+      })
+        : null,
     [
       scopedSelectedProviderId,
       bigmodelProvider?.accountAccess,
@@ -248,6 +311,19 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
       zaiProvider?.accountAccess,
     ],
   );
+  // 融智坊套餐 active 时优先作为 current source：账号级、不跟随当前连接方式，
+  // 与使用统计页的来源优先级一致（融智坊 > zai/bigmodel 残留）。
+  const currentUsageSource = fusionFinLabSource
+    ? {
+        audience: "individual" as const,
+        providerId: METAROUTER_PLAN_PROVIDER_ID,
+        sourceId: METAROUTER_PLAN_PROVIDER_ID as SidebarUsageCodingPlanSourceId,
+        accountAccess: fusionFinLabSource.accountAccess,
+        // 与 resolveSidebarCurrentCodingPlanUsageSource 返回的 individual 形状对齐，
+        // 让下游 teamSource 判别收窄成立。
+        teamSource: undefined,
+      }
+    : zaiBigModelCurrentUsageSource;
   const selectedProviderId = currentUsageSource?.sourceId;
 
   const zaiEntitlement = useUsageEntitlement({
@@ -309,16 +385,32 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
   // 1 分钟 freshness window、失败退避和 in-flight 合并；hook disabled 时 refresh 是 no-op。
   useEffect(() => {
     for (const refresh of [
+      fusionFinLabEntitlement.refresh,
       zaiEntitlement.refresh,
       bigmodelEntitlement.refresh,
       teamEntitlement.refresh,
     ]) {
       void refresh({ silent: true, reason: "access" });
     }
-  }, [zaiEntitlement.refresh, bigmodelEntitlement.refresh, teamEntitlement.refresh]);
+  }, [
+    fusionFinLabEntitlement.refresh,
+    zaiEntitlement.refresh,
+    bigmodelEntitlement.refresh,
+    teamEntitlement.refresh,
+  ]);
   const profilePlanBadge = resolveSidebarFooterProfilePlanBadge({
     individualEntitlements: [
-      ...(providerFamilyDomain !== "bigmodel"
+      ...(fusionFinLabEntitlement.snapshot?.subscription?.details.length ||
+      fusionFinLabEntitlement.loading
+        ? [
+            {
+              providerId: METAROUTER_PLAN_PROVIDER_ID,
+              snapshot: fusionFinLabEntitlement.snapshot,
+              loading: fusionFinLabEntitlement.loading,
+            },
+          ]
+        : []),
+      ...(isZaiBigModelPlanEntryVisible() && providerFamilyDomain !== "bigmodel"
         ? [
             {
               providerId: BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,
@@ -327,7 +419,7 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
             },
           ]
         : []),
-      ...(bigmodelFamilyAllowed
+      ...(isZaiBigModelPlanEntryVisible() && bigmodelFamilyAllowed
         ? [
             {
               providerId: BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
@@ -345,8 +437,20 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
           ? Boolean(bigmodelTeamProvider)
           : Boolean(zaiTeamProvider || bigmodelTeamProvider),
   });
-  const providerEntitlements = [
-    ...(currentUsageSource?.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan &&
+  const providerEntitlements: CodingPlanUsageRemainingEntitlement[] = [
+    ...(currentUsageSource?.providerId === METAROUTER_PLAN_PROVIDER_ID &&
+    currentUsageSource.audience === "individual"
+      ? [
+          {
+            sourceId: METAROUTER_PLAN_PROVIDER_ID as SidebarUsageCodingPlanSourceId,
+            providerId: METAROUTER_PLAN_PROVIDER_ID as SidebarUsageCodingPlanProviderId,
+            accountAccess: currentUsageSource.accountAccess,
+            ...fusionFinLabEntitlement,
+          },
+        ]
+      : []),
+    ...(isZaiBigModelPlanEntryVisible() &&
+    currentUsageSource?.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan &&
     currentUsageSource.audience === "individual"
       ? [
           {
@@ -357,7 +461,8 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
           },
         ]
       : []),
-    ...(currentUsageSource?.providerId ===
+    ...(isZaiBigModelPlanEntryVisible() &&
+    currentUsageSource?.providerId ===
       BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan &&
     currentUsageSource.audience === "individual"
       ? [
@@ -392,12 +497,15 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
   const visibleUsageState = usageState?.hasAnyActiveCodingPlan ? usageState : null;
   const selectedUpgradeProviderId: SidebarUsageCodingPlanProviderId | undefined =
     selectedProviderId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan ||
-    selectedProviderId === BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan
+    selectedProviderId === BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan ||
+    selectedProviderId === METAROUTER_PLAN_PROVIDER_ID
       ? selectedProviderId
       : undefined;
-  const upgradeTargetProviderId =
-    selectedUpgradeProviderId ??
-    currentUsageSource?.providerId ??
+  const upgradeFromSelected: SidebarUsageCodingPlanProviderId | undefined =
+    selectedUpgradeProviderId;
+  const upgradeTargetProviderId: SidebarUsageCodingPlanProviderId =
+    upgradeFromSelected ??
+    (currentUsageSource?.providerId as SidebarUsageCodingPlanProviderId | undefined) ??
     availableCodingPlanProviders[0]?.providerId ??
     resolveSidebarCodingPlanUpgradeFallbackProviderId(providerFamilyDomain);
   return {

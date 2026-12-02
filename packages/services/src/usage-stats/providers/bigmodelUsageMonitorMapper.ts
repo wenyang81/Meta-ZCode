@@ -400,7 +400,14 @@ function buildCodingPlanActivitySnapshot(
   };
 }
 
-function buildCodingPlanActivityHeatmap(
+/**
+ * 按日 cells（date/totalTokens/turnCount/toolCallCount）构建 App Usage 热力图。
+ *
+ * 导出给融智坊 quota provider（fusionfinlabPlanQuotaProvider）复用：
+ * 融智坊后端返回的按日用量与 BigModel credit activity series 同构
+ * （date + tokens + 请求数），热力图分周算法保持单一实现，避免两份逐字拷贝漂移。
+ */
+export function buildCodingPlanActivityHeatmap(
   series: BigModelCreditUsageActivitySeriesPayload[],
 ): AppUsageHeatmap {
   const cells = series
