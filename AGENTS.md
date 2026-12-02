@@ -39,6 +39,12 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 - `CONTEXT.md`：插件商店领域词汇；修改相关 UI 前阅读。
 - `DESIGN.md`：UI 设计规范；修改 UI 前阅读。
 
+## Codegraph 符号索引
+
+- 符号级依赖查询（「谁引用了这个导出」「这个文件导出什么」）优先用 `codegraph_query` 工具，不要反复 Grep/Read 扫；字符串字面量、注释、配置文件仍用 Grep。
+- 索引位于 `.dlMeta/codegraph/index.sqlite`，是源码纯派生物。查询报索引缺失时提示用户运行 `zcode codegraph rebuild` 或输入 `/codegraph-rebuild` 自定义命令，不要静默跳过。
+- 结果标记 `stale` 的命中需用 Grep/Read 复核；大规模重构或上游同步后建议重建索引。
+
 ## 实现与验证
 
 - 代码改动使用 `.agents/skills/architecture-governance/SKILL.md`，先运行架构检查，再读取目标模块的受控上下文。
