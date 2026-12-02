@@ -1,5 +1,5 @@
 {
-  "note": "存量缺口基线：登记 formatMessage 引用但在所列语言包暂缺翻译的 key（主要是 ja-JP/ko-KR/ru-RU 跟不上上游的滞后）。门禁只拦比基线更差的引用；补齐翻译或删除引用后必须同时删除条目。生成/合并方式见 scripts/check-i18n-locales.mjs 头注。",
+  "note": "存量缺口基线：登记 formatMessage 引用但在所列语言包暂缺翻译的 key（主要是 ja-JP/ko-KR/ru-RU 跟不上上游的滞后）。门禁只拦比基线更差的引用；补齐翻译或删除引用后必须同时删除条目。生成/合并方式见 scripts/check-i18n-locales.mjs 头注。2026-12-02 合并上游 4.0.0 时整节带入 preinstalledTools.*（上游只写了 en-US/zh-CN，ja/ko/ru 全节缺失）与 chat.toolbar.model.clearSearch。",
   "entries": {
     "browser.recentVisits.remove": ["ja-JP", "ko-KR", "ru-RU"],
     "browser.recentVisits.title": ["ja-JP", "ko-KR", "ru-RU"],
@@ -173,6 +173,19 @@
     "settings.pluginAutoRecommendationDescription": ["ja-JP", "ko-KR", "ru-RU"],
     "settings.pluginAutoRecommendationSaveError": ["ja-JP", "ko-KR", "ru-RU"],
     "taskList.managedWorktreeLabel": ["ja-JP", "ko-KR", "ru-RU"],
-    "updateDialog.backgroundDownload": ["ja-JP", "ko-KR", "ru-RU"]
+    "updateDialog.backgroundDownload": ["ja-JP", "ko-KR", "ru-RU"],
+    "chat.toolbar.model.clearSearch": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.*": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.agentEnabledDescription": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.currentInfo": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.deleteDescription": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.deleteTitle": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.deletionBlocked": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.downloadInfo": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.error.*": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.readyInfo": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.sizeInfo": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.title": ["ja-JP", "ko-KR", "ru-RU"],
+    "preinstalledTools.updateInfo": ["ja-JP", "ko-KR", "ru-RU"]
   }
 }

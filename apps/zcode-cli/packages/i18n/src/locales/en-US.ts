@@ -7,6 +7,11 @@ export const enUS: ZCodeCopy = {
       localeUnsupported: (value) =>
         `Unsupported --locale value: ${value}. Supported locales: en-US, zh-CN, auto.`,
     },
+    // 帮助文案里的 `~/.dlMeta` 是品牌数据叶子（默认值）的字面量：上游 4.0.0 新增
+    // --no-browser-state 时写的是 `~/.zcode`，而真实默认路径来自
+    // adapters/browser/storage-state.ts 的 DEFAULT_BROWSER_STATE_PATH_SEGMENTS
+    // （[DATA_DIR_NAME, "cli", "browser-state.json"]）。i18n 包不依赖 @zcode/shared，
+    // 故此处保持字面量；改叶子名时与 zh-CN 一起改。
     help: (version) => `zcode ${version}
 
 Usage:
@@ -34,6 +39,8 @@ Options:
   --browser-use <mode> Enable Browser Use backend (supported: headless)
   --surface <surface>  Presentation surface for headless prompts/app-server: terminal or desktop
   --browser-executable <path> Chrome/Chromium executable for headless Browser Use
+  --browser-state <path> Playwright storage state injected into headless Browser Use sessions
+  --no-browser-state Skip the default browser state file (~/.dlMeta/cli/browser-state.json)
   --attach <path>  Attach a local file to --prompt; repeat for multiple files
   --cwd <path>     Run this command from the given directory
   --disallowed-tools, --disallowedTools <tools...>
@@ -41,6 +48,8 @@ Options:
     Comma or space-separated tool names, e.g. "Bash Edit".
     "Bash(git *)" removes all of Bash; command patterns are not matched.
   --toolsearch-mode <auto|native|local|off> ToolSearch mode (default: off; this launch only)
+  --total-tokens-reminder <on|off> Token budget reminder for --prompt, --target, or TUI (default: off; this launch only)
+  --agent-always-background <on|off> Always run subagents in the background for --prompt, --target, or TUI (default: on; this launch only)
   --force-mcs      Force mid-conversation system projection for Anthropic providers
   --locale <locale>  UI locale: en-US, zh-CN, or auto
   --mode <mode>    Permission mode for prompts: build, edit, plan, yolo, or guarded (default: yolo for --prompt)

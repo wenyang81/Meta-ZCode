@@ -1,7 +1,7 @@
 import type { ProviderSettingsView } from "@zcode/services";
 import { ArrowLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { resolveProviderTemplateName } from "@zcode/provider";
-import { toZhOrEnLocale } from "@zcode/shared";
+import { OFFICIAL_PROVIDER_TEMPLATE_IDS, toZhOrEnLocale } from "@zcode/shared";
 import type { ReactNode } from "react";
 import {
   TID_MODEL_PROVIDER_TEMPLATE_BACK_BUTTON,
@@ -35,9 +35,9 @@ export function ProviderTemplatePicker({
   const { intl, locale } = useZCodeIntl();
   const { dismissFeedback, showFeedback } = useProviderDetailFeedback();
   const customLabel = intl.formatMessage({ id: "settings.modelProvider.newProviderName" });
-  // 融智坊（fork）：MetaRouter 置顶独立成组；上游智谱四项并入「其他」，不再单独成组。
-  // 见 docs/metarouter-provider.md 第 1 节。
-  const zhipuIds = ["bigmodel-api", "zai-api", "bigmodel-standard-api", "zai-standard-api"];
+  // 融智坊（fork）：MetaRouter 置顶独立成组；上游智谱官方模板并入「其他」，不再单独成组。
+  // 官方名单沿用上游新出的 OFFICIAL_PROVIDER_TEMPLATE_IDS 判定，避免上游再加标准 API 档位时
+  // 这里的硬编码清单漏掉它。见 docs/metarouter-provider.md 第 1 节。
   const metarouterIds = ["metarouter"];
   const groups = [
     {
@@ -50,7 +50,8 @@ export function ProviderTemplatePicker({
       id: "other",
       templates: templates.filter(
         (template) =>
-          !zhipuIds.includes(template.templateId) && !metarouterIds.includes(template.templateId),
+          !OFFICIAL_PROVIDER_TEMPLATE_IDS.includes(template.templateId) &&
+          !metarouterIds.includes(template.templateId),
       ),
     },
   ] as const;

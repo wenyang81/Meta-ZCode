@@ -4,8 +4,8 @@ import { access, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs
 import { fileURLToPath } from "node:url";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { Readable, Writable } from "node:stream";
-import { DATA_DIR_NAME, isPublicZCodeErrorCode, ZCODE_VERSION } from "@zcode/shared";
-import { prepareServerCredentialStorage } from "@zcode/shared/credential-security";
+import { isPublicZCodeErrorCode, ZCODE_VERSION } from "@zcode/shared";
+import { prepareServerCredentialFile } from "@zcode/shared/credential-security";
 import { SourceServerWorkspaceAliasRepo } from "@zcode/services/node";
 import {
   CORE_KILL_TIMEOUT_MS,
@@ -146,8 +146,14 @@ export async function runServerCli(
         : parsed.layout;
     if (["serve", "update"].includes(command) && parsed.argv.includes("--prepare-credentials")) {
       // Desktop 的在线更新先于 ensureDaemon；候选 Core 启动前也必须准备同一持久密钥。
-      await prepareServerCredentialStorage({
-        filePath: join(layout.dataBaseDir, DATA_DIR_NAME, "v2", "credentials.json"),
+      // 共享库已被同机 Desktop 固定为系统库时改用 Server 自有库（ZCT-2120452663971209216），
+      // Core 启动时按同一事实选择凭据文件。
+      // 合并说明：二开原先自己拼 `<dataBaseDir>/<DATA_DIR_NAME>/v2/credentials.json`，现在这条
+      // 路径统一由 runtime/paths.ts 的 layout.sharedCredentialsFile 提供（该处已改用 DATA_DIR_NAME，
+      // 指向本 fork Desktop 的凭据库而不是上游 `.zcode`），避免同一事实两条写入路径。
+      await prepareServerCredentialFile({
+        sharedFilePath: layout.sharedCredentialsFile,
+        serverFilePath: layout.serverCredentialsFile,
       });
     }
     if (proxyStdioRequested) {

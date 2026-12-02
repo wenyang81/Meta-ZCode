@@ -21,7 +21,9 @@ test("invokedCommandName 按入口文件名识别主名与别名，识别不了�
 });
 
 test("sets the visible process name before running commands", async () => {
-  const { stdout } = await execFileAsync(process.execPath, [cli, "doctor", "--json"]);
+  const { stdout } = await execFileAsync(process.execPath, [cli, "doctor", "--json"], {
+    env: { ...process.env, ZCODE_PLUGIN_ID: "documents@zcode-plugins-official" },
+  });
   const payload = JSON.parse(stdout);
 
   assert.equal(payload.cli.name, "zcode");
